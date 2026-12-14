@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://colofj6xjlphd"]
+
+[ext_resource type="Script" path="res://scripts/enemies/arena_boss.gd" id="1_boss"]
+
+[ext_resource type="SpriteFrames" path="res://resources/eclipse_weaver_frames.tres" id="2_frames"]
+
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 52.0
+
+[node name="EclipseWeaver" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_name = "Ткачиха Затмения"
+fight_style = 1
+max_health = 1690.0
+move_speed = 148.0
+strike_damage = 54.0
+marker_height = 172.0
+accent = Color(0.79, 0.53, 1.0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -76)
+scale = Vector2(1.63, 1.63)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"

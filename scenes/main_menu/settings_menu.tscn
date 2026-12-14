@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
+[ext_resource type="SystemFont" path="res://resources/seal_title_font.tres" id="2_seal"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+follow_focus = true
+
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Scroll/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(640, 0)
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Scroll/Center/Panel/Content"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_seal")
+theme_override_font_sizes/font_size = 32
+text = "НАСТРОЙКИ"
+horizontal_alignment = 1
+
+[node name="Options" type="GridContainer" parent="Scroll/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="FullscreenLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Режим экрана"
+
+[node name="Fullscreen" type="OptionButton" parent="Scroll/Center/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(205, 40)
+
+[node name="ScreenFlashesLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Полноэкранные вспышки"
+
+[node name="ScreenFlashes" type="CheckButton" parent="Scroll/Center/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(72, 40)
+
+[node name="UltimateCutInsLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Заставки ультимейтов"
+
+[node name="UltimateCutIns" type="CheckButton" parent="Scroll/Center/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(72, 40)
+
+[node name="DamageMarkersLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Числа урона"
+
+[node name="DamageMarkers" type="CheckButton" parent="Scroll/Center/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(72, 40)
+
+[node name="TrialPanelLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Панель тестирования испытаний"
+
+[node name="TrialPanel" type="CheckButton" parent="Scroll/Center/Panel/Content/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(72, 40)
+
+
+
+[node name="ResetProgress" type="Button" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(235, 40)
+text = "Сбросить прогресс"
+
+[node name="Status" type="Label" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_colors/font_color = Color(1, 0.64, 0.66, 1)
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Scroll/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Defaults" type="Button" parent="Scroll/Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(192, 44)
+text = "ПО УМОЛЧАНИЮ"
+
+[node name="Apply" type="Button" parent="Scroll/Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "ПРИМЕНИТЬ"
+
+[node name="Back" type="Button" parent="Scroll/Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(120, 44)
+text = "НАЗАД"

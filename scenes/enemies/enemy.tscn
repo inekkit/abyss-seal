@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://70f2txcke5jx"]
+
+[ext_resource type="Script" path="res://scripts/enemies/animated_melee.gd" id="1_6xk8f"]
+[ext_resource type="SpriteFrames" path="res://resources/ashen_guard_frames.tres" id="2_frames"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+radius = 18.0
+
+[node name="Enemy" type="CharacterBody2D" unique_id=718332553]
+script = ExtResource("1_6xk8f")
+attack_impact_frames = PackedInt32Array(3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=828574292]
+shape = SubResource("CircleShape2D_bhunq")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -51)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"

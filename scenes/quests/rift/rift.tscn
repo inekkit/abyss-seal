@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sijmtrl0v767"]
+
+[ext_resource type="Script" uid="uid://7j23hytbaplb" path="res://scripts/quests/rift/rift.gd" id="1_rift"]
+
+[node name="Rift" type="Node2D"]
+script = ExtResource("1_rift")

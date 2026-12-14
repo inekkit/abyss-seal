@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://b7jybjotxjaxg"]
+
+[ext_resource type="Script" uid="uid://bygm60t6opy7y" path="res://scripts/spells/fireball.gd" id="1_ql5qc"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+
+[node name="Fireball" type="Area2D" unique_id=1556249339]
+script = ExtResource("1_ql5qc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=933420758]
+shape = SubResource("CircleShape2D_bhunq")

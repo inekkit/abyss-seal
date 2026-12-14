@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://dhuhpad1hpret"]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://art/branding/eclipse-sanctuary.png" id="2_art"]
+[ext_resource type="SystemFont" path="res://resources/seal_title_font.tres" id="3_font"]
+[ext_resource type="Shader" path="res://resources/eclipse_sanctuary.gdshader" id="4_animation"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sanctuary"]
+shader = ExtResource("4_animation")
+
+[node name="MainMenu" type="Control" unique_id=1342964924]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2_art")
+material = SubResource("ShaderMaterial_sanctuary")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.035, 0.016, 0.071, 0.22)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="MenuContainer" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Center/MenuContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_colors/font_color = Color(0.98, 0.92, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.13, 0.02, 0.21, 0.95)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.28, 0.80)
+theme_override_font_sizes/font_size = 67
+theme_override_constants/line_spacing = -10
+text = "ПЕЧАТЬ\nБЕЗДНЫ"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 55)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 23
+text = "ИГРАТЬ"
+
+[node name="CharacterButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "ПЕРСОНАЖ"
+
+[node name="CodexButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "КОДЕКС"
+
+[node name="AchievementsButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "ДОСТИЖЕНИЯ"
+
+[node name="MasteryButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "ОБЩАЯ ПРОКАЧКА"
+
+[node name="SettingsButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "НАСТРОЙКИ"
+
+[node name="AboutButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "ОБ ИГРЕ"
+
+[node name="ExitButton" type="Button" parent="Center/MenuContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "ВЫХОД"

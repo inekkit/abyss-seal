@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dmeqdnv4gloo7"]
+
+[ext_resource type="Script" uid="uid://brpdhqfe1kvbn" path="res://scripts/quests/mobs/wandering_mob.gd" id="1_3tvln"]
+[ext_resource type="SpriteFrames" path="res://resources/trial_mage_1_frames.tres" id="2_mage"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+radius = 20.0
+
+[node name="WanderingMob" type="CharacterBody2D" unique_id=200488973]
+scale = Vector2(1.5, 1.5)
+collision_layer = 2
+script = ExtResource("1_3tvln")
+school = 1
+mage_title = "Маг инея"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=787942084]
+shape = SubResource("CircleShape2D_bhunq")
+
+[node name="HealthBarPivot" type="Node2D" parent="." unique_id=1724219792]
+position = Vector2(0, -51)
+
+[node name="HealthBar" type="ProgressBar" parent="HealthBarPivot" unique_id=1976999279]
+offset_left = -12.0
+offset_top = -3.0
+offset_right = 71.33333
+offset_bottom = 24.0
+scale = Vector2(0.3, 0.3)
+value = 100.0
+
+[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=1406427203]
+position = Vector2(0, -19)
+scale = Vector2(0.66, 0.66)
+texture_filter = 1
+sprite_frames = ExtResource("2_mage")
+animation = &"walk"

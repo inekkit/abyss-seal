@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://tskrgohvec67"]
+
+[ext_resource type="Script" path="res://scripts/enemies/arena_boss.gd" id="1_boss"]
+
+[ext_resource type="SpriteFrames" path="res://resources/forge_regent_frames.tres" id="2_frames"]
+
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 58.0
+
+[node name="ForgeRegent" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_name = "Владыка Пепельной Кузни"
+fight_style = 0
+max_health = 1360.0
+move_speed = 124.0
+strike_damage = 48.0
+marker_height = 181.0
+accent = Color(0.94, 0.64, 0.46, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -73)
+scale = Vector2(1.62, 1.62)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"

@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/defeat_menu.gd" id="1"]
+[ext_resource type="SystemFont" path="res://resources/seal_title_font.tres" id="2_seal"]
+
+[node name="DefeatMenu" type="ColorRect"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.024, 0.027, 0.06, 0.78)
+script = ExtResource("1")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+follow_focus = true
+
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Scroll/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(532, 0)
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_seal")
+theme_override_colors/font_color = Color(0.94, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+text = "ПОРАЖЕНИЕ"
+
+[node name="PageToolbar" type="HBoxContainer" parent="Scroll/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PreviousPage" type="Button" parent="Scroll/Center/Panel/Content/PageToolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 43)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+accessibility_name = "Предыдущая страница статистики"
+text = "‹"
+
+[node name="PageTitleColumn" type="VBoxContainer" parent="Scroll/Center/Panel/Content/PageToolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="PageTitle" type="Label" parent="Scroll/Center/Panel/Content/PageToolbar/PageTitleColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_seal")
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+
+[node name="PageNumber" type="Label" parent="Scroll/Center/Panel/Content/PageToolbar/PageTitleColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.65, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="NextPage" type="Button" parent="Scroll/Center/Panel/Content/PageToolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 43)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+accessibility_name = "Следующая страница статистики"
+text = "›"
+
+[node name="MetricsArea" type="CenterContainer" parent="Scroll/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+
+[node name="Metrics" type="GridContainer" parent="Scroll/Center/Panel/Content/MetricsArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Cause" type="Label" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.75, 0.85, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_constants/line_spacing = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Essence" type="Label" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.82, 0.63, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Retry" type="Button" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 45)
+text = "ПОВТОРИТЬ ЗАБЕГ"
+
+[node name="Mastery" type="Button" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 45)
+text = "ОБЩАЯ ПРОКАЧКА"
+
+[node name="Characters" type="Button" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 45)
+text = "ВЫБОР ПЕРСОНАЖА"
+
+[node name="MainMenu" type="Button" parent="Scroll/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 45)
+text = "В ГЛАВНОЕ МЕНЮ"

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime.tscn" id="1_slime"]
+[ext_resource type="SpriteFrames" path="res://resources/twilight_slime_red_frames.tres" id="2_frames"]
+
+[node name="redSlime" instance=ExtResource("1_slime")]
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+sprite_frames = ExtResource("2_frames")
+sprite_directory = "res://art/enemies/refresh/slimes/red"

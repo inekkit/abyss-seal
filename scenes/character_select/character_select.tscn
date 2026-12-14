@@ -1,0 +1,430 @@
+[gd_scene format=3 uid="uid://cpl8w46ksda38"]
+
+[ext_resource type="Script" uid="uid://daki3dpf6odt5" path="res://scripts/ui/character_select.gd" id="1_08r7m"]
+[ext_resource type="Texture2D" path="res://art/branding/eclipse-sanctuary.png" id="3_background"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.058, 0.034, 0.091, 0.97)
+border_color = Color(0.38, 0.24, 0.49, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.082, 0.048, 0.12, 1)
+border_color = Color(0.30, 0.19, 0.40, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+bg_color = Color(0.101961, 0.137255, 0.250980, 1)
+border_color = Color(0.294118, 0.396078, 0.658824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.141176, 0.196078, 0.345098, 1)
+border_color = Color(0.294118, 0.396078, 0.658824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+bg_color = Color(0.086275, 0.129412, 0.227451, 1)
+border_color = Color(0.294118, 0.396078, 0.658824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_disabled"]
+bg_color = Color(0.078431, 0.105882, 0.188235, 1)
+border_color = Color(0.207843, 0.262745, 0.403922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="Theme" id="Theme_buttons"]
+Button/font_sizes/font_size = 18
+Button/styles/normal = SubResource("StyleBoxFlat_normal")
+Button/styles/hover = SubResource("StyleBoxFlat_hover")
+Button/styles/pressed = SubResource("StyleBoxFlat_pressed")
+Button/styles/disabled = SubResource("StyleBoxFlat_disabled")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
+bg_color = Color(0.044, 0.026, 0.080, 1)
+border_color = Color(0.345, 0.190, 0.460, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="Shader" id="Shader_portrait_glow"]
+code = "shader_type canvas_item;
+uniform vec4 accent : source_color = vec4(0.66, 0.54, 1.0, 1.0);
+void fragment() {
+	vec2 v = UV - vec2(0.5, 0.48);
+	float glow = (1.0 - smoothstep(0.05, 0.65, length(v * vec2(1.12, 0.92)))) * 0.21;
+	float floor_ring = length((UV - vec2(0.5, 0.83)) * vec2(1.0, 4.4));
+	float ring = (1.0 - smoothstep(0.0, 0.010, abs(floor_ring - 0.28))) * 0.20;
+	COLOR = vec4(accent.rgb, glow + ring);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_portrait_glow"]
+resource_local_to_scene = true
+shader = SubResource("Shader_portrait_glow")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ability"]
+bg_color = Color(0.128, 0.063, 0.19, 1)
+border_color = Color(0.43, 0.35, 0.62, 1)
+border_width_left = 2
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play"]
+bg_color = Color(0.316, 0.235, 0.55, 1)
+border_color = Color(0.64, 0.51, 0.88, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
+bg_color = Color(0.402, 0.306, 0.67, 1)
+border_color = Color(0.77, 0.64, 0.97, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="CharacterSelect" type="Control" unique_id=1554456197]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_08r7m")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.012, 0.051, 0.58)
+
+[node name="SelectionLayout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainPanel" type="PanelContainer" parent="SelectionLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1184, 554)
+layout_mode = 0
+theme = SubResource("Theme_buttons")
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Padding" type="MarginContainer" parent="SelectionLayout/MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 17
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 19
+
+[node name="Content" type="VBoxContainer" parent="SelectionLayout/MainPanel/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Header" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content"]
+layout_mode = 2
+
+[node name="HeaderSpacer" type="Control" parent="SelectionLayout/MainPanel/Padding/Content/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "ВЫБОР ПЕРСОНАЖА"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 39)
+layout_mode = 2
+text = "Назад"
+
+[node name="Body" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="RosterPanel" type="PanelContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body"]
+custom_minimum_size = Vector2(604, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Carousel" type="VBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Navigation" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="PreviousCharacter" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(43, 51)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+
+accessibility_name = "Предыдущий персонаж"
+
+[node name="RosterViewport" type="Control" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel/Navigation"]
+clip_contents = true
+custom_minimum_size = Vector2(478, 276)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RosterCards" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel/Navigation/RosterViewport"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 10.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="NextCharacter" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(43, 51)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+
+accessibility_name = "Следующий персонаж"
+
+[node name="CharacterPage" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/RosterPanel/Carousel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.73, 0.65, 0.81, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="CharacterCard" type="PanelContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="CharacterContent" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="PortraitFrame" type="Panel" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent"]
+layout_mode = 2
+custom_minimum_size = Vector2(134, 250)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+
+[node name="PortraitGlow" type="ColorRect" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/PortraitFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+material = SubResource("ShaderMaterial_portrait_glow")
+
+[node name="CharacterPortrait" type="TextureRect" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/PortraitFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+texture_filter = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterInfoScroll" type="ScrollContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="CharacterInfo" type="VBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CharacterName" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
+text = "Арканист"
+
+[node name="CharacterDescription" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.95, 1)
+theme_override_font_sizes/font_size = 17
+text = "Магический персонаж, владеющий разрушительной магией."
+autowrap_mode = 2
+
+[node name="BestTimeLabel" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.91, 1)
+theme_override_font_sizes/font_size = 15
+text = "Лучшее время выживания: 00:00"
+
+[node name="AbilityPanel" type="PanelContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ability")
+
+[node name="AbilityContent" type="VBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo/AbilityPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="AbilityName" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo/AbilityPanel/AbilityContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Магический щит"
+
+[node name="AbilityLabel" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo/AbilityPanel/AbilityContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 16
+text = "Защищает от урона."
+autowrap_mode = 2
+
+[node name="AbilityCooldown" type="Label" parent="SelectionLayout/MainPanel/Padding/Content/Body/CharacterCard/CharacterContent/CharacterInfoScroll/CharacterInfo/AbilityPanel/AbilityContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.70, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Клавиша E · Перезарядка 120 сек."
+
+[node name="Footer" type="HBoxContainer" parent="SelectionLayout/MainPanel/Padding/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="UpgradeButton" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(246, 46)
+layout_mode = 2
+text = "Общая прокачка"
+
+[node name="SettingsButton" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(174, 46)
+layout_mode = 2
+text = "Настройки"
+
+[node name="ActionSpacer" type="Control" parent="SelectionLayout/MainPanel/Padding/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SelectCharacterButton" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(202, 46)
+layout_mode = 2
+text = "Выбрать"
+
+[node name="PlayButton" type="Button" parent="SelectionLayout/MainPanel/Padding/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(172, 46)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_play")
+theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_play")
+disabled = true
+text = "Играть"
