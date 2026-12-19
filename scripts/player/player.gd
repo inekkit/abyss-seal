@@ -318,7 +318,6 @@ func take_damage(amount: float, ignore_defenses: bool = false, source: String = 
 		death_source = source
 		die()
 		return
-	combat_feedback.emit("%s · −%d HP" % [source, ceili(actual)])
 
 	# При получении урона запускаем соответствующую анимацию.
 	play_special_animation("hurt")

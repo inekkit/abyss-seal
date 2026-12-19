@@ -88,8 +88,11 @@ func _draw() -> void:
 		var point: Vector2 = target["point"]
 		var direction: Vector2 = target["direction"]
 		var school := clampi(target["school"], 0, COLORS.size() - 1)
-		var tint: Color = COLORS[school] if target.icon == null else Color("#F7D086")
+		var tint: Color = COLORS[school]
 		point = point.round()
+		if target.icon != null:
+			draw_item(point, direction, target.icon)
+			continue
 		draw_rect(Rect2(point - Vector2(18, 18), Vector2(36, 36)), Color("#171023", 0.89))
 		draw_rect(Rect2(point - Vector2(18, 18), Vector2(36, 36)), tint, false, 2)
 		for corner in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
@@ -97,9 +100,29 @@ func _draw() -> void:
 		var lean := direction.orthogonal() * 6.0
 		var base := point + direction * 14.0
 		draw_colored_polygon(PackedVector2Array([base + lean, point + direction * 26.0, base - lean]), tint)
-		if target.icon != null:
-			draw_texture_rect(target.icon, Rect2(point - Vector2(14, 14), Vector2(28, 28)), false)
-			continue
 		var index := school + 1
 		var region := Rect2(Vector2(index % 2, floori(index * 0.5)) * cell, cell)
 		draw_texture_rect_region(SIGILS, Rect2(point - Vector2(17, 17), Vector2(34, 34)), region)
+
+
+# Предметы отмечаем компактной стрелкой. Только у магов остаются рамки школ.
+func draw_item(point: Vector2, direction: Vector2, icon: Texture2D) -> void:
+	var shadow := Color("#110D20", 0.78)
+	if icon == Icons.menu("diamond"):
+		# Огранённый осколок в цветах арены.
+		for y in range(-8, 9, 2):
+			var half := 1 + (8 - absi(y)) / 2
+			draw_rect(Rect2(point + Vector2(-half - 2, y - 1), Vector2(half * 2 + 4, 3)), shadow)
+		for y in range(-8, 9, 2):
+			var half := 1 + (8 - absi(y)) / 2
+			draw_rect(Rect2(point + Vector2(-half, y), Vector2(half, 2)), Color("#DFD4FF", 0.87))
+			draw_rect(Rect2(point + Vector2(0, y), Vector2(half, 2)), Color("#A191D4", 0.86))
+	else:
+		var rect := Rect2(point - Vector2(10, 10), Vector2(20, 20))
+		draw_texture_rect(icon, Rect2(rect.position + Vector2(0, 2), rect.size), false, shadow)
+		draw_texture_rect(icon, rect, false, Color(0.90, 0.87, 1.0, 0.86))
+	var tip := point + direction * 18.0
+	for layer in [4, 2]:
+		for i in range(-3, 4):
+			var pixel := (tip - direction * absi(i) * 1.5 + direction.orthogonal() * i * 1.5).round()
+			draw_rect(Rect2(pixel - Vector2.ONE * (layer * 0.5), Vector2.ONE * layer), shadow if layer == 4 else Color("#D7C8F6", 0.88))

@@ -142,8 +142,6 @@ func _draw() -> void:
 	if health and ratio > 0.0 and ratio < 0.25:
 		var pulse := 0.5 + 0.5 * sin(clock * 6.0)
 		color = Color("#FF3454").lerp(Color("#FFAA89"), pulse)
-		_strip(inset, mid - half - 2, length, 2, Color("#FF4359", 0.25 + pulse * 0.6))
-		_strip(inset, mid + half, length, 2, Color("#FF4359", 0.25 + pulse * 0.6))
 	var filled := clampi(roundi((shown_xp if experience else ratio) * length), 0, length)
 	var lag := roundi(trail * length) if boss or health else 0
 	# Горизонтальные слои дают пиксельные скосы без сглаживания.
