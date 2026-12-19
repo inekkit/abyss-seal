@@ -7,7 +7,7 @@ void vertex() {
 }
 
 void fragment() {
-	// Two lines, with a bright chiseled rim on each letter.
+	// У каждой буквы в двух строках заголовка есть светлая ступенчатая кромка.
 	float row = mod(floor(local_pos.y), 66.0);
 	float band = floor(clamp((row - 8.0) / 54.0, 0.0, 1.0) * 6.0) / 6.0;
 	vec3 face = mix(vec3(1.0, 0.99, 0.90), vec3(0.74, 0.54, 1.0), band);

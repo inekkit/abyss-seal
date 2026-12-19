@@ -14,7 +14,7 @@ const SHEETS := {
 	"death": "dead.png",
 }
 
-@export_dir var sprite_directory := "res://art/enemies/slime"
+@export_dir var sprite_directory := "res://art/enemies/refresh/slimes/blue"
 @export var frame_size := Vector2i.ZERO
 @export var sheet_frame_sizes: Dictionary[StringName, Vector2i] = {}
 @export_tool_button("Обновить кадры из PNG") var import_button: Callable = load_sheets
@@ -26,6 +26,7 @@ func _ready() -> void:
 
 
 func load_sheets() -> void:
+	# Список файлов читаем через загрузчик ресурсов, чтобы поиск работал и после упаковки игры.
 	var paths := {}
 	for file in ResourceLoader.list_directory(sprite_directory):
 		if file.get_extension().to_lower() == "png":

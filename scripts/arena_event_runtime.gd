@@ -7,7 +7,6 @@ const Kind = Director.Kind
 const BLOOD_STAT := ["здоровье", "скорость", "урон"]
 const INTERACT_RANGE := 92.0
 const ALTAR_RADIUS := Site.ALTAR_RADIUS
-const CACHE_LOOT := ["зелье (или +%d опыта при полном запасе)", "+%d опыта", "+%d эссенции"]
 const BOON_TEXT := ["Урон +%d%% · скорость −10%%", "Темп атак +%d%% · входящий урон +10%%",
 	"Скорость +%d%% · урон чар −12%%"]
 
@@ -117,7 +116,13 @@ func begin(game, generated: Dictionary, practice: bool) -> bool:
 		Kind.CACHE:
 			if not add_sites(game, 1):
 				return false
-			summary = "Содержимое: " + CACHE_LOOT[variant] % reward
+			# Фиксируем сумму при появлении тайника, чтобы она совпала с подсказкой.
+			plan.cache_xp = maxi(reward * 2, ceili(game.experience_to_next_level * 0.4))
+			plan.cache_essence = reward * 3 if variant == 2 else (reward if variant == 0 else 0)
+			match variant:
+				0: summary = "+%d эссенции и зелье (при полном запасе +%d опыта вместо зелья)" % [plan.cache_essence, plan.cache_xp]
+				1: summary = "+%d опыта" % plan.cache_xp
+				2: summary = "+%d эссенции" % plan.cache_essence
 		Kind.ALTAR, Kind.CURSED_CACHE:
 			if not add_sites(game, 1):
 				return false
@@ -182,8 +187,7 @@ func update(game, delta: float) -> bool:
 					charges -= 1
 		Kind.CACHE:
 			if sites[0].global_position.distance_squared_to(hero) <= 42.0 ** 2:
-				if not debug:
-					collect_cache(game)
+				collect_cache(game)
 				sites[0].retire(true)
 				BuildFeedback.play(game, "cursed-cache")
 				outcome = "Тайник открыт"
@@ -195,18 +199,19 @@ func update(game, delta: float) -> bool:
 
 
 func collect_cache(game) -> void:
-	var reward: int = plan.reward
-	match int(plan.variant):
-		0:
-			if game.potion_inventory < game.POTION_LIMIT:
-				game.potion_inventory += 1
-				game.hud.refresh_potion_hud()
-			else:
-				game.add_experience(reward)
-		1:
-			game.add_experience(reward)
-		2:
-			game.essence_earned += reward
+	var variant := int(plan.variant)
+	var potion: bool = variant == 0 and game.potion_inventory < game.POTION_LIMIT
+	var xp := int(plan.cache_xp) if variant == 1 or (variant == 0 and not potion) else 0
+	var essence: int = plan.cache_essence
+	var at: Vector2 = sites[0].global_position
+	if not debug:
+		game.essence_earned += essence
+		if potion:
+			game.potion_inventory += 1
+			game.hud.refresh_potion_hud()
+		if xp > 0:
+			game.add_experience(xp)
+	game.hud.show_cache_loot(at, potion, xp, essence, debug)
 
 
 func collect_essence() -> int:

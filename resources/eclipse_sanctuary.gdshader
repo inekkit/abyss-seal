@@ -25,7 +25,7 @@ void fragment() {
 	vec2 uv = (floor(UV * grid) + 0.5) / grid;
 	float time = TIME;
 
-	// Ripples begin below the shoreline and fade out before the foreground flowers.
+	// Рябь начинается у берега и затухает, не доходя до цветов на переднем плане.
 	float lake = smoothstep(0.714, 0.765, uv.y) * (1.0 - smoothstep(0.92, 0.995, uv.y));
 	lake *= smoothstep(0.055, 0.18, uv.x) * (1.0 - smoothstep(0.82, 0.945, uv.x));
 	float ripple = sin(uv.y * 410.0 - time * 2.25 + sin(uv.x * 18.0 + time * 0.4) * 1.7);
@@ -35,7 +35,7 @@ void fragment() {
 	float shimmer = (0.055 * ripple + 0.025 * cross_wave) * lake;
 	vec3 color = art.rgb * (1.0 + shimmer);
 
-	// Pulse the painted corona without lighting up the center of the eclipse.
+	// Меняем яркость короны затмения, сохраняя центр тёмным.
 	vec2 eclipse = (uv - vec2(0.5, 0.175)) * vec2(1.0, 0.5625);
 	float radius = length(eclipse);
 	float halo = smoothstep(0.027, 0.037, radius) * (1.0 - smoothstep(0.052, 0.110, radius));

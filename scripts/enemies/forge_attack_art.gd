@@ -17,7 +17,7 @@ static func attack_name(kind: int) -> String:
 
 static func frame(motion: bool, slot: int) -> AtlasTexture:
 	if motion and (slot == 9 or slot == 10 or slot == 11):
-		# Keep the blackstone nozzle on the first piece only.
+		# Сопло из чёрного камня рисуем только на первом сегменте.
 		if not cropped.has(slot):
 			var tile := MOTION.get_size() / 4.0
 			var region := AtlasTexture.new()
@@ -47,7 +47,7 @@ static func impact(host: Node2D, radius: float, phase: float, detail: bool, erup
 	var core := radius * (1.67 if eruption else 1.57)
 	stamp(host, false, 3, Vector2.ZERO, radius * 1.74, 0.0, (1.0 - smoothstep(0.61, 1.0, phase)) * 0.63)
 	stamp(host, false, 0, Vector2.ZERO, radius * 1.72, 0.0, fade * 0.78)
-	# Both rows are anchored at the ground rather than centered on the height of the plume.
+	# Обе полосы пламени привязаны к уровню пола.
 	var first := 5 if eruption else 13
 	var stage := 0 if phase < 0.19 else (1 if phase < 0.44 else 2)
 	var lift := core * (0.29 if eruption else 0.19)
@@ -84,7 +84,7 @@ static func lane(host: Node2D, length: float, radius: float, progress: float, al
 			slot = 8 if index == 0 else (11 if index == count - 1 else 9 + (index + int(age * 18.0)) % 2)
 		var shade := (0.36 + illuminated * 0.64) if active else 0.86
 		if jet and active and index != 0:
-			# Join alternating flame tails over the glowing bed instead of repeating the nozzle.
+			# Над светящимся основанием соединяем чередующиеся языки пламени.
 			var flame_scale := step * (1.28 + 0.20 * illuminated)
 			stamp(host, false, 10, center + Vector2(-step * 0.10, 0.0), flame_scale * 1.22, 0.0, alpha * reveal * shade * 0.63)
 			stamp(host, true, slot, center, flame_scale, 0.0, alpha * reveal * shade)

@@ -1,6 +1,6 @@
 extends "res://scripts/ui/reward_shortcuts.gd"
 
-signal chosen(category: String)
+signal chosen(category: String, title: String, description: String)
 
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 const SealIcons = preload("res://scripts/ui/seal_icons.gd")
@@ -135,7 +135,7 @@ func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> voi
 		reward_committed = true
 		ArcaneAudio.play_ui(&"ui_confirm", 3)
 		if choice.id != "back":
-			chosen.emit(choice_category)
+			chosen.emit(choice_category, choice.name, choice.description)
 		action.call()
 	)
 	reward_grid.add_child(button)

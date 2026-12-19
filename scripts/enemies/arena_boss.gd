@@ -194,7 +194,7 @@ func prepare_attack(forced_pattern := -1) -> void:
 
 
 func pick_pattern(distance: float, toward: Vector2, motion: Vector2, enraged: bool) -> int:
-	# Slots: ranged pressure, area denial, line control. Blink fills the ranged slot for Eclipse.
+	# Набор включает дальнюю атаку, опасную зону и атаку по линии. У босса затмения дальнюю атаку заменяет телепортация.
 	var close := distance < (195.0 if fight_style == Style.FORGE else 225.0)
 	var far := distance > 395.0
 	var kiting := motion.dot(toward) > 55.0
@@ -270,7 +270,7 @@ func spawn_forge_volley() -> void:
 	var axis := Vector2.from_angle(phase_angle)
 	match phase_volley:
 		0:
-			# The central approach remains open as the two side fissures advance.
+			# Пока два боковых разлома движутся вперёд, центральный проход остаётся открыт.
 			for side in [-1.0, 1.0]:
 				var direction := axis.rotated(side * 0.64)
 				forge_lane(direction, 148.0, 480.0, 36.0, 0.91, 0.76, ForgeAttack.FISSURE)
@@ -318,7 +318,7 @@ func add_phase_meteor(at: Vector2, delay: float, tracks_player: bool) -> void:
 
 
 func spawn_eclipse_volley() -> void:
-	# The blades extend to the real rock boundary. Alternating gaps stay open for each volley.
+	# Клинки доходят до границы скал. Положение проходов для уклонения меняется от залпа к залпу.
 	const SPOKES := 8
 	const INNER_SAFE := 225.0
 	var offset := phase_angle + phase_volley * PI / SPOKES

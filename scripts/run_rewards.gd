@@ -16,6 +16,7 @@ var pending_boss_reward := false
 var pending_cursed_offer := false
 var pending_vow_evolution := false
 var selected_cards: Dictionary = {}
+var history: Array[String] = []
 var pending_quest_reward := false
 
 
@@ -23,7 +24,8 @@ func _init(controller: RunController) -> void:
 	game = controller
 
 
-func record_choice(category: String) -> void:
+func record_choice(category: String, title: String, description: String) -> void:
+	history.append("%s · %s\n%s" % [category, title, description])
 	selected_cards[category] = int(selected_cards.get(category, 0)) + 1
 
 

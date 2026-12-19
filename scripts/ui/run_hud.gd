@@ -39,6 +39,10 @@ var ability_progress: EncounterMeter
 var attack_range_label: Label
 var event_modifier_label: Label
 var level_label: Label
+var displayed_level := 0
+var level_flash: Tween
+var buff_label: Label
+var buff_refresh := 0.0
 var revive_icon: TextureRect
 var potion_hint: Label
 var potion_count: Label
@@ -78,6 +82,57 @@ func show_combat_feedback(message: String) -> void:
 	combat_hint.text = message
 	combat_hint.show()
 	game.combat_hint_left = 2.3
+
+
+func show_cache_loot(at: Vector2, potion: bool, xp: int, essence: int, preview: bool) -> void:
+	# Надпись живёт дольше самого сундука и остаётся привязана к месту открытия.
+	var popup := VBoxContainer.new()
+	popup.name = "CacheLoot"
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.z_index = 180
+	popup.add_theme_constant_override("separation", 1)
+	if preview:
+		var caption := Label.new()
+		caption.text = "Предпросмотр"
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade_label(caption)
+		popup.add_child(caption)
+	if potion:
+		add_loot_line(popup, SealIcons.POTION, "+1 зелье", Color("#FFA8B5"))
+	if xp > 0:
+		add_loot_line(popup, SealIcons.reward("experience"), "+%d опыта" % xp, Color("#91EAFF"))
+	if essence > 0:
+		add_loot_line(popup, SealIcons.ESSENCE, "+%d эссенции" % essence, Color("#FFDB91"))
+	game.add_child(popup)
+	popup.reset_size()
+	popup.position = (game.to_local(at) - Vector2(popup.size.x * 0.5, popup.size.y + 66)).round()
+	# При повышении уровня анимация дождётся закрытия карточек.
+	var tween := popup.create_tween().set_parallel()
+	tween.tween_property(popup, "position:y", popup.position.y - 42.0, 1.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.72).set_delay(1.13)
+	tween.chain().tween_callback(popup.queue_free)
+
+
+func add_loot_line(popup: VBoxContainer, texture: Texture2D, text: String, color: Color) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.add_child(row)
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(24, 24)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SealIcons.set_detail(icon, texture)
+	row.add_child(icon)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade_label(label)
+	row.add_child(label)
 
 
 func create_revive_hud(row: HBoxContainer) -> void:
@@ -178,6 +233,7 @@ func update_pause_stats() -> void:
 		"dps": "%.1f" % (game.run_damage / maxf(game.run_seconds, 0.001)) if game.run_seconds > 0.0 else "0",
 		"damage_dealt": str(roundi(game.run_damage)),
 		"build_summary": build_summary(true),
+		"history": game.rewards.history,
 		"damage_taken": str(roundi(game.player.damage_taken)),
 		"healing": str(roundi(game.player.healing_received)),
 		"kills": str(game.run_kills),
@@ -258,10 +314,26 @@ func shift_health_bar(amount: float) -> void:
 
 
 func update_experience_ui() -> void:
-	level_label.text = "Уровень: " + str(game.player_level)
+	if displayed_level > 0 and game.player_level > displayed_level:
+		experience_bar.finish_level()
+		if level_flash:
+			level_flash.kill()
+		level_flash = game.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
+		level_flash.tween_callback(celebrate_level)
+		level_flash.tween_property(level_label, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		level_flash.tween_property(level_label, "modulate", Color.WHITE, 0.45)
+	displayed_level = game.player_level
+	level_label.text = "Уровень: " + str(displayed_level)
 
 	experience_bar.max_value = game.experience_to_next_level
 	experience_bar.value = game.current_experience
+
+
+func celebrate_level() -> void:
+	level_label.pivot_offset = level_label.size * 0.5
+	level_label.scale = Vector2.ONE * 1.28
+	level_label.modulate = Color("#FFDB83")
+	RunController.FloatingCombatText.spawn_text(game.player, "УРОВЕНЬ %d" % displayed_level, level_label.modulate, Vector2(0, -105), 1.1, 21)
 
 
 func flash_screen() -> void:
@@ -597,7 +669,30 @@ func update_attack_range_hud() -> void:
 		attack_range_label.visible = not is_equal_approx(game.attack_range_multiplier, 1.0)
 
 
+# Здесь только действующие усиления. Внутренние задержки срабатывания в список не входят.
+const BUFF_LABELS := {
+	"afterglow": "Скорость +12%", "unyielding": "Защита 22%",
+	"evolution_resonance": "Резонанс +24% урона", "overflow": "Избыток +20% урона",
+	"evolution_orbs": "Сферы +20% урона", "resonance": "Резонанс +16% урона",
+	"orb_charge": "Заряд +14% урона", "evasive_guard": "Уклонение +25% урона",
+}
+
+
+func update_buffs() -> void:
+	var lines := PackedStringArray()
+	for id in game.run_traits.timers:
+		if not BUFF_LABELS.has(id) or (id == "overflow" and game.run_traits.active("evolution_resonance")):
+			continue
+		lines.append("%s · %d с" % [BUFF_LABELS[id], ceili(game.run_traits.timers[id])])
+	buff_label.text = "\n".join(lines)
+	buff_label.visible = not lines.is_empty()
+
+
 func update_ability_hud(delta: float) -> void:
+	buff_refresh -= delta
+	if buff_refresh <= 0.0:
+		buff_refresh = 0.1
+		update_buffs()
 	var prefix := "Авто" if game.abilities.eva != null else GameSettings.ability_hint()
 	ability_heading.text = prefix + " · " + str(game.abilities.profile["ability"])
 	game.ability_hint_left = maxf(0.0, game.ability_hint_left - delta)
@@ -723,7 +818,7 @@ func update_build_hud() -> void:
 		build_synergy_status.visible = true
 	chest_status.text = "Сундук · 2 испытания или босс"
 	if is_instance_valid(game.build_chest):
-		chest_status.text = "Сундук · %s рядом" % GameSettings.chest_button_hint()
+		chest_status.text = "Сундук · подойди и нажми %s" % GameSettings.chest_button_hint()
 	elif game.build_ranks.values().all(func(rank: int) -> bool: return rank >= RunController.MAX_BUILD_RANK) and game.run_traits.available_sigils().is_empty():
 		chest_status.text = "Билд полностью развит"
 
@@ -736,6 +831,12 @@ func create_magnet_hint(canvas: CanvasLayer) -> void:
 	magnet_hint.add_theme_constant_override("outline_size", 6)
 	magnet_hint.hide()
 	alert_stack.add_child(magnet_hint)
+	buff_label = Label.new()
+	buff_label.add_theme_font_size_override("font_size", 14)
+	buff_label.add_theme_color_override("font_color", Color("#93F4D6"))
+	shade_label(buff_label)
+	buff_label.hide()
+	alert_stack.add_child(buff_label)
 
 
 func create_interface() -> void:
@@ -769,8 +870,8 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	wall_alert.add_theme_constant_override("outline_size", 5)
 	wall_alert.hide()
 	alert_stack.add_child(wall_alert)
-	create_ability_hud(canvas)
 	create_magnet_hint(canvas)
+	create_ability_hud(canvas)
 	create_build_hud(canvas)
 	create_objective_hud(canvas)
 	combat_hint = Label.new()
@@ -928,6 +1029,7 @@ func create_vitals(canvas: CanvasLayer) -> void:
 	health_bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_layout.add_child(health_bar_holder)
 	health_bar = EncounterMeter.new()
+	health_bar.health = true
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health_bar.max_value = game.player.max_health
 	health_bar.value = game.player.health
@@ -945,6 +1047,7 @@ func create_vitals(canvas: CanvasLayer) -> void:
 	health_values.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	experience_bar = EncounterMeter.new()
+	experience_bar.experience = true
 	experience_bar.configure_player(Color("#A779E0"))
 	bottom_layout.add_child(experience_bar)
 

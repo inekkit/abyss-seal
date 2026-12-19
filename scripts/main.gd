@@ -2402,7 +2402,7 @@ func start_boss() -> void:
 
 
 func apply_boss_balance(boss: ArenaBoss, rotation: int) -> void:
-	# Sample permanent stats at spawn so HP does not change during an encounter.
+	# Учитываем постоянные характеристики при появлении врага, чтобы его запас здоровья не менялся посреди боя.
 	var offense := boss_build_offense()
 	var received: float = clampf(player.incoming_damage_multiplier, 0.10, 2.0)
 	var effective_health: float = player.max_health / received
@@ -2440,7 +2440,7 @@ func boss_build_offense() -> float:
 			volley += 0.40 * (abilities.rem_spin_turns - 1)
 		Characters.Kind.ARCANIST, Characters.Kind.ICE, Characters.Kind.GOJO, Characters.Kind.RAM, Characters.Kind.MARIN, Characters.Kind.CAPRI:
 			volley += 0.32 * (projectile_count - 1)
-	# Lightning and Zoltraak share damage across a cast, so extra shots do not multiply single-target damage.
+	# У молнии и Зольтраака урон делится между снарядами одного залпа. Дополнительные снаряды не умножают урон по одной цели.
 	var power_rank: int = build_ranks["power"]
 	var power := 1.0 + (0.12 if power_rank == MAX_BUILD_RANK else 0.09) * power_rank
 	var cadence := 1.0 / maxf(0.30, sustained_attack_interval_scale())
@@ -3326,8 +3326,7 @@ func create_rift() -> void:
 
 
 func _process(delta: float) -> void:
-	if quest_active and current_quest_index == 2 and not player.is_dead:
-		hud.quest_mage_guide.track(get_tree().get_nodes_in_group("quest_mobs"))
+	hud.quest_mage_guide.update_targets(self, delta)
 	if not player.get("is_dead") and not testing_boss and not (quest_active and is_test_quest):
 		run_seconds += delta
 		if achievement_run:
@@ -3762,7 +3761,7 @@ func create_arena_scenery() -> void:
 	scenery.material = landscape
 	add_child(scenery)
 
-	# Show scenery past the walls when the player reaches the perimeter.
+	# У края арены камера показывает декорации за стенами.
 	var camera: Camera2D = player.get_node("Camera2D")
 	camera.limit_left = roundi(scenery.position.x)
 	camera.limit_right = -camera.limit_left

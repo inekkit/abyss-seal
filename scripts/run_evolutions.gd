@@ -48,6 +48,7 @@ var tempo := 0
 var empower_attack := false
 
 
+# Возвращаем все доступные эволюции, чтобы игрок мог выбрать между ними.
 func spell_offers(kind: int, ranks: Dictionary) -> Array[String]:
 	var result: Array[String] = []
 	if not weapon.is_empty() or not SPELLS.has(kind):
@@ -57,11 +58,6 @@ func spell_offers(kind: int, ranks: Dictionary) -> Array[String]:
 		if requirements.keys().all(func(key: String) -> bool: return ranks.get(key, 0) >= requirements[key]):
 			result.append(id)
 	return result
-
-
-func spell_offer(kind: int, ranks: Dictionary) -> String:
-	var offers := spell_offers(kind, ranks)
-	return "" if offers.is_empty() else offers[0]
 
 
 static func condition_text(id: String) -> String:

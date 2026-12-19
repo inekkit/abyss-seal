@@ -8,6 +8,10 @@ const LIGHT := Color("#FFF2BE")
 
 var boss := false
 var compact := false
+var health := false
+var experience := false
+var shown_xp := 0.0
+var completing_level := false
 var tint: Color = TRIAL_COLORS[0]:
 	set(color):
 		tint = color
@@ -17,6 +21,11 @@ var trail := 0.0
 var clock := 0.0
 var last_frame := -1
 var last_pixel := -1
+
+
+# При смене уровня сначала заполняем старую шкалу, затем показываем остаток опыта.
+func finish_level() -> void:
+	completing_level = true
 
 
 func _init() -> void:
@@ -30,6 +39,7 @@ func _init() -> void:
 # Для постоянных шкал оставляем только гранёную заливку и маленькие камни по краям.
 func configure_player(color: Color) -> void:
 	compact = true
+	trail = ratio
 	tint = color
 	custom_minimum_size.y = 8
 
@@ -74,8 +84,17 @@ func _refresh(_amount: float) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	if experience:
+		var target := 1.0 if completing_level else ratio
+		if shown_xp != target:
+			shown_xp = move_toward(shown_xp, target, delta * maxf(1.2, absf(target - shown_xp) * 11.0))
+			queue_redraw()
+		elif completing_level:
+			completing_level = false
+			shown_xp = 0.0
+			queue_redraw()
 	# Светлая полоса на мгновение показывает, сколько здоровья снял удар.
-	if boss and trail > ratio:
+	if (boss or health) and trail > ratio:
 		trail = move_toward(trail, ratio, delta * maxf(0.16, (trail - ratio) * 4.0))
 		queue_redraw()
 	var frame := int(clock * 15.0)
@@ -120,8 +139,13 @@ func _draw() -> void:
 	var color := tint
 	if boss and ratio <= 0.5:
 		color = color.lerp(Color("#FF284C"), 0.35 + sin(clock * 5.0) * 0.12)
-	var filled := clampi(roundi(ratio * length), 0, length)
-	var lag := roundi(trail * length) if boss else 0
+	if health and ratio > 0.0 and ratio < 0.25:
+		var pulse := 0.5 + 0.5 * sin(clock * 6.0)
+		color = Color("#FF3454").lerp(Color("#FFAA89"), pulse)
+		_strip(inset, mid - half - 2, length, 2, Color("#FF4359", 0.25 + pulse * 0.6))
+		_strip(inset, mid + half, length, 2, Color("#FF4359", 0.25 + pulse * 0.6))
+	var filled := clampi(roundi((shown_xp if experience else ratio) * length), 0, length)
+	var lag := roundi(trail * length) if boss or health else 0
 	# Горизонтальные слои дают пиксельные скосы без сглаживания.
 	for row in range(-half, half, 2):
 		var cut := maxi(0, absi(row + 1) - 1)

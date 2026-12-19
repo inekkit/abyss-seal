@@ -78,7 +78,7 @@ func melee_goal(enemy: Node2D, bias: float) -> Vector2:
 	if distance < 30.0 or leader == null or leader == enemy:
 		return origin
 
-	# Take the nearest open approach; when all approaches are occupied, orbit behind the front.
+	# Враг выбирает ближайший свободный подход. Если все заняты, он движется за первым рядом.
 	var direction := 1 if bias >= 0.0 else -1
 	for step in [1, -1, 2, -2]:
 		var flank := posmod(sector + step * direction, ATTACK_DIRECTIONS)

@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Fixed tracing of the supplied 749 × 572 arena composition. The floor itself uses the game's usual texture.
+# Контуры пропастей зафиксированы по референсу арены размером 749 × 572. Пол использует основную текстуру игры.
 const REFERENCE_CENTER := Vector2(378, 257)
 const WORLD_UNITS_PER_PIXEL := 3.58
 

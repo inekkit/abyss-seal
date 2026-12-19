@@ -19,7 +19,7 @@ void fragment() {
 	color += blue_glow * vec3(0.055, 0.104, 0.214);
 	color += purple_glow * vec3(0.178, 0.079, 0.231);
 
-	// The concentric lines extend beyond the menu on both sides.
+	// Концентрические линии выходят за границы меню с обеих сторон.
 	float radius = length(screen);
 	float angle = atan(screen.y, screen.x + 0.00001);
 	float rings = stroke(radius - 0.390, 0.0007, 0.0016);

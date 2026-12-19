@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// Small refractive ripples around the heated armor.
+// Лёгкое искажение воздуха вокруг раскалённых доспехов.
 uniform sampler2D arena_color : hint_screen_texture, repeat_disable, filter_linear;
 uniform bool air_only = false;
 

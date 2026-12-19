@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# The tip stays on the collision ray.
+	# Наконечник стрелы остаётся на луче, по которому проверяется столкновение.
 	var hue: Color = SCHOOL_TINTS[school] if school >= 0 else Color("#83D5FF")
 	var length := minf(age * speed, 46.0 if school >= 0 else 38.0)
 	for index in range(5):

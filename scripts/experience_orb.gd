@@ -28,7 +28,7 @@ func _ready() -> void:
 		sprite_quad = ImageTexture.create_from_image(white)
 	var art := Sprite2D.new()
 	art.texture = sprite_quad
-	# The shader draws the existing atlas sprite and halo together.
+	# Шейдер рисует свечение поверх спрайта из атласа.
 	art.material = sprite_material
 	var diameter := 7.0 * 2.7 if amount < 7 else 11.0 * 2.7
 	art.scale = Vector2.ONE * diameter / art.texture.get_size()

@@ -28,6 +28,10 @@ const STAT_ROWS := [
 ]
 var stat_labels: Dictionary = {}
 var build_text: Label
+var history_button: Button
+var history_scroll: ScrollContainer
+var history_list: VBoxContainer
+var totals: VBoxContainer
 const MAIN_MENU := "res://scenes/main_menu/main_menu.tscn"
 
 @onready var resume_button: Button = %Resume
@@ -38,6 +42,21 @@ func show_stats(seconds: int, choices: int, bosses: int, values: Dictionary = {}
 	%BossWins.text = "Побед над боссами: %d" % bosses
 	%UpgradeCount.text = "Выбрано улучшений: %d" % choices
 	build_text.text = values.get("build_summary", "—")
+	show_history(false)
+	var entries: Array = values.get("history", [])
+	history_button.disabled = entries.is_empty()
+	for child in history_list.get_children():
+		history_list.remove_child(child)
+		child.queue_free()
+	for index in range(entries.size() - 1, -1, -1):
+		var entry := Label.new()
+		entry.text = entries[index]
+		entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		entry.add_theme_font_size_override("font_size", 15)
+		entry.add_theme_color_override("font_color", Color("#E6D7FF"))
+		history_list.add_child(entry)
+		if index > 0:
+			SealFrame.ornament(history_list)
 	for id in stat_labels:
 		stat_labels[id].text = values.get(id, "—")
 
@@ -86,6 +105,26 @@ func build_metrics_panel(layout: HBoxContainer, panel_name: String, heading: Str
 	title.add_theme_font_size_override("font_size", 23)
 	stats.add_child(title)
 	SealFrame.ornament(stats)
+	if panel_name == "RunTotals":
+		var column := stats
+		totals = VBoxContainer.new()
+		totals.add_theme_constant_override("separation", 6)
+		column.add_child(totals)
+		history_scroll = ScrollContainer.new()
+		history_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		history_scroll.hide()
+		column.add_child(history_scroll)
+		history_list = VBoxContainer.new()
+		history_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		history_list.add_theme_constant_override("separation", 8)
+		history_scroll.add_child(history_list)
+		history_button = Button.new()
+		history_button.text = "Мои улучшения"
+		history_button.custom_minimum_size.y = 36
+		column.add_child(history_button)
+		SealFrame.dress(history_button, tint)
+		history_button.pressed.connect(func(): show_history(not history_scroll.visible))
+		stats = totals
 	for info in rows:
 		var line := HBoxContainer.new()
 		line.custom_minimum_size.y = 26.0
@@ -129,7 +168,22 @@ func build_metrics_panel(layout: HBoxContainer, panel_name: String, heading: Str
 		scroll.add_child(build_text)
 
 
+func show_history(open: bool) -> void:
+	if open:
+		history_scroll.custom_minimum_size.y = totals.size.y
+		history_scroll.scroll_vertical = 0
+	history_button.text = "К статистике" if open else "Мои улучшения"
+	totals.visible = not open
+	history_scroll.visible = open
+
+
 func _input(event: InputEvent) -> void:
+	if visible and $Center.visible and history_scroll.visible and history_button.has_focus():
+		var step := Input.get_axis("ui_up", "ui_down")
+		if event.is_action_pressed("ui_up", true) or event.is_action_pressed("ui_down", true):
+			history_scroll.scroll_vertical += 56 if step > 0 else -56
+			get_viewport().set_input_as_handled()
+			return
 	if not $Center.visible:
 		return
 	var toggle := event.is_action_pressed("pause_game")

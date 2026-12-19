@@ -55,8 +55,10 @@ signal combat_feedback(message: String)
 var invulnerability_timer: float = 0.0
 var is_dead: bool = false
 
-# Пока true, обычная ходьба не перебивает hurt или attack.
+# Пока проигрывается анимация атаки или получения урона, бег её не прерывает.
 var is_playing_special_animation: bool = false
+var stride_phase := 0.0
+var hover_phase := 0.0
 
 
 func _ready() -> void:
@@ -67,7 +69,7 @@ func _ready() -> void:
 	# Слой и маска столкновений.
 	collision_layer = 4
 	collision_mask = 1
-	# Check melee contact after enemy movement in the same physics tick.
+	# Проверяем контакт после перемещения врагов на том же шаге физики.
 	process_physics_priority = 1
 	enemy_contact.shape = hitbox.shape
 	enemy_contact.collision_mask = ENEMY_COLLISION_LAYER
@@ -92,23 +94,8 @@ func _ready() -> void:
 			_on_animation_finished
 		)
 
-	# Начальное состояние.
-	var custom_frames := Characters.frames_for(Characters.selected)
-	if custom_frames != null:
-		animated_sprite.sprite_frames = custom_frames
-		animated_sprite.scale = Vector2.ONE * 0.59
-		animated_sprite.position = Vector2(0, -13 if Characters.selected in [Characters.Kind.REM, Characters.Kind.RAM, Characters.Kind.FRIEREN] else -10)
-		if Characters.selected in [Characters.Kind.MARIN, Characters.Kind.JINWOO, Characters.Kind.FRIEREN, Characters.Kind.CAPRI]:
-			animated_sprite.position.y = -18.0
-		if Characters.is_classic(Characters.selected):
-			animated_sprite.scale = Vector2.ONE
-			animated_sprite.position = Vector2(0.0, -27.0)
-		animated_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		animated_sprite.play("idle")
-	else:
-		animated_sprite.play("walk")
-		animated_sprite.stop()
-	animated_sprite.frame = 0
+	animated_sprite.sprite_frames = Characters.frames_for(Characters.selected)
+	animated_sprite.play(&"idle")
 
 	ability.name = "CharacterAbility"
 	add_child(ability)
@@ -156,7 +143,7 @@ func _physics_process(delta: float) -> void:
 		"move_down"
 	)
 
-	# Персонаж может двигаться во время attack и hurt.
+	# Персонаж сохраняет управление движением во время атаки и получения урона.
 	var form_speed := ability.eva.movement_scale() if ability.eva != null else 1.0
 	velocity = direction * move_speed * event_move_multiplier * vow_move_multiplier * form_speed * (0.80 if elite_curse_left > 0.0 else 1.0)
 	move_and_slide()
@@ -171,30 +158,22 @@ func _physics_process(delta: float) -> void:
 	if not is_throwing and not is_staff_casting and not is_zero_approx(direction.x):
 		animated_sprite.flip_h = direction.x < 0.0
 
-	# Специальная анимация должна доиграть до конца.
-	# Не переключаем её на walk или walk_alt.
+	if ability.kind in [Characters.Kind.ICE, Characters.Kind.THUNDER]:
+		hover_phase = fmod(hover_phase + delta * 4.0, TAU)
+		animated_sprite.offset.y = -4.0 * sin(hover_phase)
+
+	# После заклинания продолжаем шаг, если игрок всё ещё движется.
+	var moving := not direction.is_zero_approx()
+	if not moving:
+		stride_phase = 0.0
 	if is_playing_special_animation and animated_sprite.is_playing():
 		return
 	is_playing_special_animation = false
-
-	if ability.eva != null or Characters.SPRITE_FRAMES.has(ability.kind):
-		var movement := &"walk" if ability.kind == Characters.Kind.NAZUNA else &"run"
-		var animation := &"idle" if direction.is_zero_approx() else movement
-		if animated_sprite.animation != animation or not animated_sprite.is_playing():
-			animated_sprite.play(animation)
-		return
-
-	# Обычные анимации ходьбы.
-	if direction == Vector2.ZERO:
-		if animated_sprite.animation != "walk":
-			animated_sprite.play("walk")
-		elif not animated_sprite.is_playing():
-			animated_sprite.play("walk")
-	else:
-		if animated_sprite.animation != "walk_alt":
-			animated_sprite.play("walk_alt")
-		elif not animated_sprite.is_playing():
-			animated_sprite.play("walk_alt")
+	var animation := &"run" if moving else &"idle"
+	if animated_sprite.animation != animation or not animated_sprite.is_playing():
+		animated_sprite.play(animation)
+		if moving:
+			animated_sprite.set_frame_and_progress(floori(stride_phase), fmod(stride_phase, 1.0))
 
 
 func check_enemy_contact() -> void:
@@ -213,7 +192,7 @@ func check_enemy_contact() -> void:
 		var enemy_hitbox := enemy.shape_owner_get_owner(shape_owner) as CollisionShape2D
 		if enemy_hitbox == null or enemy_hitbox.disabled:
 			continue
-		# Ignore stale physics candidates when a body was moved in this tick.
+		# Перепроверяем положение тел, которые уже успели переместиться на этом шаге физики.
 		if not hitbox.shape.collide(hitbox.global_transform, enemy_hitbox.shape, enemy_hitbox.global_transform):
 			continue
 		var amount: float = enemy.get_contact_damage()
@@ -341,7 +320,7 @@ func take_damage(amount: float, ignore_defenses: bool = false, source: String = 
 		return
 	combat_feedback.emit("%s · −%d HP" % [source, ceili(actual)])
 
-	# Проигрываем hurt при получении урона.
+	# При получении урона запускаем соответствующую анимацию.
 	play_special_animation("hurt")
 
 
@@ -350,6 +329,7 @@ func die() -> void:
 		return
 
 	is_dead = true
+	animated_sprite.offset.y = 0.0
 	dash_left = 0.0
 	ability.cancel_effect()
 	is_playing_special_animation = true
@@ -394,6 +374,9 @@ func play_special_animation(animation_name: String, playback_speed: float = 1.0)
 		)
 		return
 
+	if animated_sprite.animation == &"run":
+		# Запоминаем фазу шага, чтобы после применения заклинания бег продолжился с того же места.
+		stride_phase = animated_sprite.frame + animated_sprite.frame_progress
 	is_playing_special_animation = true
 	animated_sprite.play(animation_name, playback_speed)
 

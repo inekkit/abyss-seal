@@ -5,8 +5,8 @@ enum Kind { RESONANCE, SURGE, RESPITE, MOONWELL, STARLIGHT, SEALS, HEALING, BLOO
 enum Affix { POWER, CURRENT, HARVEST, PRESSURE, FOCUS, SHELTER }
 enum Category { BOON, THREAT, NEUTRAL, EXPLORATION, LOOT, RISK }
 
-# Kind indexes are stable. Rows define title, description, icon, category, rarity, weight,
-# earliest minute, duration interval and the bounded intensity interval.
+# Индексы типов событий должны оставаться постоянными. В каждой строке заданы название, описание, значок, категория, редкость и вес,
+# а также первая доступная минута, диапазон длительности и пределы интенсивности.
 const EVENTS := [
 	["Магический всплеск", "Больше урона от основных чар", "damage", Category.BOON, 0, 1.0, 0.0, Vector2(19, 28), Vector2(0.26, 0.47)],
 	["Наплыв врагов", "Обычные враги приходят чаще", "enemy", Category.THREAT, 0, 0.8, 0.0, Vector2(17, 25), Vector2(0.18, 0.39)],

@@ -2,7 +2,7 @@ extends RefCounted
 
 const DEFAULT_CENTER := Vector2(0.0, -25.0)
 
-# Combat stays on the arena plane. Sprite height only affects the rendered path.
+# Попадания рассчитываются в плоскости арены. Высота спрайта влияет только на отображение траектории.
 var muzzle_offset: Vector2
 var target_offset: Vector2
 var target_distance: float

@@ -103,7 +103,7 @@ func set_run_context(active: bool) -> void:
 		music = outgoing_music
 		outgoing_music = previous
 	else:
-		# Keep the louder player during a rapid sequence of scene or preference changes.
+		# При быстрой смене сцен или настроек сохраняем тот проигрыватель, который сейчас звучит громче.
 		if outgoing_music.playing and outgoing_music.volume_db > music.volume_db:
 			var previous := music
 			music = outgoing_music

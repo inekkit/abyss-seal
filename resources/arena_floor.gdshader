@@ -139,7 +139,7 @@ void fragment() {
 	float depth = min(edge.x, edge.y);
 	vec3 color = crisp_rock(source, art, depth) + seal_light(world);
 	if (depth < 60.0) {
-		// Animate the painted smoke without shifting the silhouette of the rocks.
+		// Двигаем дым, сохраняя контур скал неподвижным.
 		float pigment = smoothstep(0.033, 0.25, max(art.r, art.b) - art.g);
 		float abyss = smoothstep(inner_half.y + 28.0, inner_half.y + 112.0, world.y);
 		float cloud_mask = pigment * (1.0 - smoothstep(-20.0, 24.0, depth));

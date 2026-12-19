@@ -10,7 +10,7 @@ const ART_FLOOR_START := Vector2(0.086, 0.135)
 const ART_FLOOR_END := Vector2(0.914, 0.875)
 const ART_REFERENCE_SIZE := Vector2(1536, 1024)
 
-# Trace the floor-facing edges clockwise in artwork coordinates.
+# Контур проходит по краям, обращённым к полу, по часовой стрелке в координатах изображения.
 const ROCK_EDGE := [
 	Vector2(153, 171), Vector2(201, 143), Vector2(265, 140),
 	Vector2(332, 146), Vector2(404, 142), Vector2(467, 146),
@@ -106,7 +106,7 @@ func set_rock_boundary(walkable_size: Vector2, scenery_size: Vector2) -> void:
 	add_child(wall)
 
 
-# Invert the three stretches used by the arena artwork shader.
+# Обратное преобразование компенсирует растяжение трёх участков текстуры арены в шейдере.
 func art_to_world(uv: Vector2, inner_half: Vector2, outer_half: Vector2) -> Vector2:
 	var inside := ((uv - ART_FLOOR_START) / (ART_FLOOR_END - ART_FLOOR_START)).clamp(Vector2.ZERO, Vector2.ONE)
 	var before := (uv - ART_FLOOR_START).min(Vector2.ZERO) / ART_FLOOR_START
@@ -127,7 +127,7 @@ func is_inside_perimeter(point: Vector2, margin: float) -> bool:
 
 
 func generate(seed_value: int = -1) -> void:
-	# Retain the normal arena initialization entry point. The reference dictates all placements.
+	# При инициализации арены размещаем пропасти по фиксированной схеме с референса.
 	for pit in pits:
 		remove_child(pit)
 		pit.queue_free()
@@ -238,7 +238,7 @@ func free_point(area: Rect2, origin: Vector2, distance: float, margin: float = 3
 				best_distance = gap
 	if best.is_finite():
 		return best
-	# Very small requested areas can be obstructed. Prefer a nearby safe point over a point inside a pit.
+	# В узкой области свободной точки может не быть. Тогда выбираем ближайшую безопасную точку за её пределами.
 	for radius: float in [96.0, 176.0, 276.0, 440.0]:
 		for step in range(12):
 			var point := area.get_center() + Vector2.from_angle(TAU * step / 12.0) * radius
