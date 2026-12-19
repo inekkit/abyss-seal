@@ -32,56 +32,74 @@ const CURSOR_IDLE_TIME := 2.6
 var cursor_idle := 0.0
 var tutorial_active := false
 var tutorial_offered := false
-var mouse_travel := 0.0
+var held_axes := {}
 var ui_uses_pointer := true
 const UI_NAVIGATION := [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next", &"ui_focus_prev", &"ui_accept", &"ui_cancel", &"pause_game"]
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		mouse_travel += event.relative.length()
-		if mouse_travel < 5.0:
+		if event.relative.is_zero_approx():
 			return
 		wake_cursor()
 	elif event is InputEventMouseButton and event.pressed:
 		wake_cursor()
-	update_ui_input_mode(event)
-	var device := active_pad
-	if event is InputEventJoypadButton and event.pressed:
-		device = event.device
 	elif event is InputEventJoypadMotion:
-		if event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y] and absf(event.axis_value) >= 0.45:
-			device = event.device
-	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
-		device = -1
-	elif event is InputEventMouseMotion:
-		device = -1
-	if active_pad != device:
-		active_pad = device
-		if active_pad >= 0:
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-		input_device_changed.emit()
+		if event.axis not in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
+			return
+		# Удерживаемый стик не должен перехватывать управление после движения мыши.
+		var axis := Vector2i(event.device, event.axis)
+		if absf(event.axis_value) < 0.30:
+			held_axes.erase(axis)
+		if absf(event.axis_value) < 0.45 or held_axes.get(axis, 0) == signf(event.axis_value):
+			return
+		held_axes[axis] = signf(event.axis_value)
+	update_ui_input_mode(event)
+	if (event is InputEventJoypadButton and event.pressed) or event is InputEventJoypadMotion:
+		set_active_pad(event.device)
+	elif event is InputEventMouseMotion or (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed):
+		set_active_pad(-1)
+
+
+func set_active_pad(device: int) -> void:
+	if active_pad == device:
+		return
+	active_pad = device
+	if device >= 0:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	else:
+		wake_cursor()
+	input_device_changed.emit()
 
 
 func wake_cursor() -> void:
 	cursor_idle = 0.0
-	mouse_travel = 0.0
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _process(delta: float) -> void:
+	if active_pad >= 0:
+		return
+	# Таймер действует только на арене. Пауза, выбор награды и настройки его сбрасывают.
+	var scene := get_tree().current_scene
+	if get_tree().paused or scene == null or scene.scene_file_path != "res://scenes/main.tscn":
+		wake_cursor()
+		return
 	cursor_idle += delta
-	mouse_travel = maxf(0.0, mouse_travel - delta * 45.0)
-	if cursor_idle >= CURSOR_IDLE_TIME or active_pad >= 0:
-		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-			mouse_travel = 0.0
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	if cursor_idle >= CURSOR_IDLE_TIME and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
 func on_joy_connection(device: int, connected: bool) -> void:
-	if not connected and active_pad == device:
-		active_pad = -1
-		input_device_changed.emit()
+	if connected:
+		set_active_pad(device)
+	else:
+		for axis in held_axes.keys():
+			if axis.x == device:
+				held_axes.erase(axis)
+		if active_pad == device:
+			set_active_pad(-1)
 
 
 func pad_family(name: String, guid: String) -> String:
@@ -218,7 +236,7 @@ func potion_button_hint() -> String:
 
 
 func _ready() -> void:
-	# Godot opens the project theme before the first editor import of fonts and textures.
+	# При первом открытии проекта Godot читает тему раньше импорта шрифта и текстур. Поэтому подключаем их при запуске.
 	var interface_theme: Theme = preload("res://resources/arcane_theme.tres")
 	interface_theme.default_font = preload("res://resources/seal_runic.ttf")
 	interface_theme.set_icon(&"arrow", &"OptionButton", preload("res://resources/seal_dropdown.svg"))
@@ -236,6 +254,9 @@ func _ready() -> void:
 	if not config.has_section_key("settings", "tutorial_seen"):
 		values["tutorial_seen"] = FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists("user://mastery.cfg")
 	_apply_display()
+	var pads := Input.get_connected_joypads()
+	if not pads.is_empty():
+		set_active_pad(pads[0])
 
 
 func start_tutorial() -> void:

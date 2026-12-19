@@ -71,7 +71,7 @@ custom_minimum_size = Vector2(72, 40)
 [node name="UltimateCutInsLabel" type="Label" parent="Scroll/Center/Panel/Content/Options"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Заставки ультимейтов"
+text = "Заставки способностей"
 
 [node name="UltimateCutIns" type="CheckButton" parent="Scroll/Center/Panel/Content/Options"]
 unique_name_in_owner = true

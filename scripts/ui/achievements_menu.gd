@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 
+const SealIcons = preload("res://scripts/ui/seal_icons.gd")
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 const Silhouette = preload("res://resources/achievement_silhouette.gdshader")
 const INK := Color("#B8A3C7")
@@ -155,8 +156,7 @@ func make_badge(badge: Dictionary, unlocked: bool) -> PanelContainer:
 	SealFrame.border(icon_frame, GOLD if unlocked else Color("#765A93"))
 
 	var icon := TextureRect.new()
-	icon.texture_filter = TEXTURE_FILTER_NEAREST
-	icon.texture = Achievements.icon_for(badge["id"])
+	SealIcons.set_detail(icon, Achievements.icon_for(badge["id"]))
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(69, 69)

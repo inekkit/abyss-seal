@@ -103,7 +103,7 @@ func create_upgrade(grid: GridContainer, id: String, accent: Color) -> void:
 	grid.add_child(tile)
 	SealFrame.border(tile, Color(accent, 0.69))
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 5)
+	column.add_theme_constant_override("separation", 3 if id == "luck" else 5)
 	tile.add_child(column)
 
 	var heading := HBoxContainer.new()
@@ -128,9 +128,10 @@ func create_upgrade(grid: GridContainer, id: String, accent: Color) -> void:
 
 	var description := Label.new()
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.max_lines_visible = 2
+	description.max_lines_visible = 3
+	description.add_theme_constant_override("line_spacing", 0)
 	description.size_flags_vertical = SIZE_EXPAND_FILL
-	description.add_theme_font_size_override("font_size", 15)
+	description.add_theme_font_size_override("font_size", 14 if id == "luck" else 15)
 	description.add_theme_color_override("font_color", Color("#D0C3E1"))
 	column.add_child(description)
 

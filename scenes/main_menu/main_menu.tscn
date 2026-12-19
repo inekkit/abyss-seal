@@ -67,14 +67,6 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 26
 text = "ИГРАТЬ"
 
-[node name="CharacterButton" type="Button" parent="Center/MenuContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(352, 44)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 20
-text = "ПЕРСОНАЖ"
-
 [node name="CodexButton" type="Button" parent="Center/MenuContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)

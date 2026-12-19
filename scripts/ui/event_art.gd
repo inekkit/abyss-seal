@@ -31,7 +31,7 @@ static func altar(spent: bool) -> AtlasTexture:
 
 
 static func altar_anchor(spent: bool) -> Vector2:
-	# Center of the pedestal footprint in each full frame, above the foreground stair lip.
+	# Точка привязки каждого кадра находится в центре основания постамента, за передней ступенью.
 	return Vector2(0.473, 0.821) if spent else Vector2(0.525, 0.821)
 
 

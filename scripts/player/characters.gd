@@ -66,4 +66,4 @@ static func profile_for(kind: int, _variant: int = -1) -> Dictionary:
 
 
 static func frames_for(kind: int, _variant: int = -1) -> SpriteFrames:
-	return SPRITE_FRAMES.get(kind) as SpriteFrames
+	return SPRITE_FRAMES.get(kind, SPRITE_FRAMES[Kind.ARCANIST]) as SpriteFrames

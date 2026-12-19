@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const SealIcons = preload("res://scripts/ui/seal_icons.gd")
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 
 var ledger: Node
@@ -72,7 +73,7 @@ func show_next() -> void:
 		panel.hide()
 		return
 	var id: String = queue.pop_front()
-	badge_icon.texture = ledger.icon_for(id)
+	SealIcons.set_detail(badge_icon, ledger.icon_for(id))
 	badge_name.text = ledger.badge_for(id)["name"]
 	panel.modulate.a = 0.0
 	panel.show()

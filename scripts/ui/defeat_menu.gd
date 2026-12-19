@@ -2,7 +2,6 @@ extends ColorRect
 
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 const SealIcons = preload("res://scripts/ui/seal_icons.gd")
-const POTION_ICON = preload("res://art/items/healing-potion.png")
 const MASTERY_SCENE := "res://scenes/main_menu/mastery_menu.tscn"
 const PAGE_NAMES := ["Забег", "Бой", "Восстановление", "Улучшения"]
 const PAGE_COLORS := [Color("#D2AEFA"), Color("#F4B38E"), Color("#8FE8BC"), Color("#B0C3FF")]
@@ -30,32 +29,33 @@ func _ready() -> void:
 	%Retry.grab_focus()
 
 
-func present(seconds: int, level: int, bosses: int, essence: int, saved: bool, stats: Dictionary = {}, ended_from_pause: bool = false) -> void:
+func present(seconds: float, level: int, bosses: int, essence: int, saved: bool, stats: Dictionary = {}, ended_from_pause: bool = false) -> void:
 	%Title.text = "ЗАБЕГ ЗАВЕРШЁН" if ended_from_pause else "ПОРАЖЕНИЕ"
-	var damage := roundi(stats.get("damage", 0.0))
+	var damage := float(stats.get("damage", 0.0))
+	var dps := damage / seconds if seconds > 0.0 else 0.0
 	var cards: Dictionary = stats.get("cards", {})
 	pages = [
 		[
-			[SealIcons.reward("ultimate_cooldown"), "Время", "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]],
-			[SealIcons.menu("character"), "Уровень", str(level)],
-			[SealIcons.menu("boss"), "Боссов побеждено", str(bosses)],
-			[SealIcons.menu("achievement"), "Испытаний пройдено", str(stats.get("trials", 0))],
+			[SealIcons.metric("time"), "Время", "%02d:%02d" % [floori(seconds / 60.0), int(seconds) % 60]],
+			[SealIcons.metric("level"), "Уровень", str(level)],
+			[SealIcons.metric("bosses"), "Боссов побеждено", str(bosses)],
+			[SealIcons.metric("trials"), "Испытаний пройдено", str(stats.get("trials", 0))],
 		],
 		[
-			[SealIcons.reward("damage"), "Нанесено урона", format_count(damage)],
-			[SealIcons.reward("guard"), "Получено урона", format_count(roundi(stats.get("taken", 0.0)))],
-			[SealIcons.menu("enemy"), "Врагов повержено", format_count(int(stats.get("kills", 0)))],
-			[SealIcons.reward("damage"), "Средний урон/с", format_count(roundi(float(damage) / maxi(seconds, 1)))],
+			[SealIcons.metric("damage_dealt"), "Нанесено урона", format_count(roundi(damage))],
+			[SealIcons.metric("damage_taken"), "Получено урона", format_count(roundi(stats.get("taken", 0.0)))],
+			[SealIcons.metric("kills"), "Врагов повержено", format_count(int(stats.get("kills", 0)))],
+			[SealIcons.metric("dps"), "Средний урон/с", "%.1f" % dps],
 		],
 		[
-			[SealIcons.reward("auto_heal"), "Восстановлено HP", format_count(roundi(stats.get("healed", 0.0)))],
-			[POTION_ICON, "Использовано зелий", str(stats.get("potions", 0))],
+			[SealIcons.metric("healing"), "Восстановлено HP", format_count(roundi(stats.get("healed", 0.0)))],
+			[SealIcons.metric("potions"), "Использовано зелий", str(stats.get("potions", 0))],
 		],
 		[
-			[SealIcons.menu("mastery"), "За уровни", str(cards.get("Повышение уровня", 0))],
-			[SealIcons.menu("achievement"), "За испытания", str(cards.get("Награда за испытание", 0))],
-			[SealIcons.menu("boss"), "За боссов", str(stats.get("boss_cards", 0))],
-			[SealIcons.menu("chest"), "Из сундуков", str(stats.get("chest_cards", 0))],
+			[SealIcons.metric("level"), "За уровни", str(cards.get("Повышение уровня", 0))],
+			[SealIcons.metric("trials"), "За испытания", str(cards.get("Награда за испытание", 0))],
+			[SealIcons.metric("bosses"), "За боссов", str(stats.get("boss_cards", 0))],
+			[SealIcons.metric("chest"), "Из сундуков", str(stats.get("chest_cards", 0))],
 		],
 	]
 	var cause := str(stats.get("cause", ""))
@@ -117,7 +117,7 @@ func add_metric(texture: Texture2D, caption: String, value: String, accent: Colo
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(row)
 	var icon := TextureRect.new()
-	icon.texture = texture
+	SealIcons.set_detail(icon, texture)
 	icon.custom_minimum_size = Vector2(37, 37)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

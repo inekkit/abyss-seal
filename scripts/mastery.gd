@@ -7,19 +7,19 @@ const COSTS := [12, 24, 42, 68, 100]
 const CombatStats = preload("res://scripts/combat_stats.gd")
 const UPGRADES := {
 	"luck": {"name": "Удача", "label": "Бонус к урону атак", "step": 0.01, "format": "+%d%%", "scale": 100.0},
-	"magnet": {"name": "Магнит опыта", "label": "Бонус к радиусу сбора опыта", "step": 18.0, "format": "+%d ед."},
-	"experience": {"name": "Изобилие опыта", "label": "Дополнительный опыт за сферу", "step": 1.0, "format": "+%d XP"},
+	"magnet": {"name": "Магнит опыта", "label": "Радиус сбора опыта", "step": 18.0, "format": "+%d ед."},
+	"experience": {"name": "Изобилие опыта", "label": "Опыт за сферу", "step": 1.0, "format": "+%d XP"},
 	"health": {"name": "Живучесть", "label": "Дополнительное здоровье", "step": 8.0, "format": "+%d HP"},
-	"movement": {"name": "Лёгкий шаг", "label": "Бонус к скорости", "step": 0.03, "format": "+%d%%", "scale": 100.0},
+	"movement": {"name": "Лёгкий шаг", "label": "Скорость передвижения", "step": 0.03, "format": "+%d%%", "scale": 100.0},
 	"vigor": {"name": "Мощь чар", "label": "Бонус к урону атак", "step": 0.03, "format": "+%d%%", "scale": 100.0},
-	"cadence": {"name": "Ритм чар", "label": "Сокращение интервала основных атак", "step": 0.02, "format": "%d%%", "scale": 100.0},
-	"reach": {"name": "Размах", "label": "Бонус к базовой дальности", "step": 0.03, "format": "+%d%%", "scale": 100.0},
-	"attunement": {"name": "Созвучие", "label": "Сокращение базового отката", "step": 0.03, "format": "%d%%", "scale": 100.0, "note": "Есть мин. откат. У EVA-01 свой таймер."},
+	"cadence": {"name": "Ритм чар", "label": "Пауза между атаками", "step": 0.02, "format": "−%d%%", "scale": 100.0},
+	"reach": {"name": "Размах", "label": "Дальность основных атак", "step": 0.03, "format": "+%d%%", "scale": 100.0},
+	"attunement": {"name": "Созвучие", "label": "Перезарядка способности", "step": 0.03, "format": "−%d%%", "scale": 100.0, "note": "У каждой способности есть предел."},
 	"crit_chance": {"name": "Точность", "label": "Шанс критического удара", "step": 0.02, "base": CombatStats.BASE_CRIT_CHANCE, "format": "%d%%", "scale": 100.0},
-	"crit_damage": {"name": "Раскол", "label": "Урон крита от обычного", "step": 0.10, "base": CombatStats.BASE_CRIT_DAMAGE, "format": "%d%%", "scale": 100.0},
+	"crit_damage": {"name": "Раскол", "label": "Крит. урон от обычного", "step": 0.10, "base": CombatStats.BASE_CRIT_DAMAGE, "format": "%d%%", "scale": 100.0},
 	"dodge": {"name": "Неуловимость", "label": "Шанс уклонения", "step": 0.03, "format": "%d%%", "scale": 100.0},
 	"ward": {"name": "Оберег", "label": "Снижение входящего урона", "step": 0.02, "format": "%d%%", "scale": 100.0},
-	"omen": {"name": "Чутьё", "label": "Вес события с печатями", "step": 0.26, "base": 1.2, "format": "%.2f", "decimals": 2, "note": "Также чаще встречаются Созвучие и Завеса."},
+	"omen": {"name": "Чутьё", "label": "Приоритет событий с добычей", "step": 0.13, "format": "+%d%%", "scale": 100.0, "note": "Эссенция, тайники и печати."},
 }
 
 static var balance: int = 0
@@ -41,6 +41,8 @@ static func value_text(id: String, rank: int) -> String:
 	var definition: Dictionary = UPGRADES[id]
 	var amount: float = value(id, rank) * float(definition.get("scale", 1.0))
 	var pattern: String = definition["format"]
+	if is_zero_approx(amount) and pattern.ends_with("%%"):
+		return "0%"
 	if definition.has("decimals"):
 		return (pattern % amount).replace(".", ",")
 	return pattern % roundi(amount)
@@ -66,7 +68,7 @@ static func upgrade_description(id: String, rank: int) -> String:
 			rare += " → %d%%" % (next.y - next.x)
 			epic += " → %d%%" % (next.z - next.y)
 			legendary += " → %d%%" % (100 - next.z)
-		text += "\nРедкие: %s · Эпические: %s · Легендарные: %s" % [rare, epic, legendary]
+		text += "\nРедкие: %s · Эпические: %s\nЛегендарные: %s" % [rare, epic, legendary]
 	elif definition.has("note"):
 		text += "\n" + str(definition["note"])
 	return text
@@ -99,6 +101,8 @@ static func deposit(amount: int) -> Error:
 
 
 static func purchase(id: String) -> Error:
+	if not UPGRADES.has(id):
+		return ERR_INVALID_PARAMETER
 	ensure_loaded()
 	var result := deposit(0)
 	if result != OK:

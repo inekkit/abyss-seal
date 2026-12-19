@@ -30,7 +30,13 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(panel)
-	SealFrame.dialog(panel)
+	var padding := StyleBoxEmpty.new()
+	padding.set_content_margin(SIDE_LEFT, 22)
+	padding.set_content_margin(SIDE_RIGHT, 22)
+	panel.add_theme_stylebox_override("panel", padding)
+	for label in [heading, detail]:
+		label.add_theme_color_override("font_outline_color", Color("#090517"))
+		label.add_theme_constant_override("outline_size", 4)
 	var body := VBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_theme_constant_override("separation", 8)
@@ -62,7 +68,7 @@ func _ready() -> void:
 
 func update_hint() -> void:
 	heading.text = ["Передвижение", "Автоматическая атака", "Сферы опыта", "Карточки улучшений",
-		"Особая способность", "Испытания", "Боссы", "Эссенция"][phase]
+		"Уникальная способность", "Испытания", "Боссы", "Эссенция"][phase]
 	var pad: bool = settings.active_pad >= 0
 	var accept: String = settings.action_pad_hint(&"ui_accept") if pad else "Enter"
 	var skip := "Кнопка меню слева" if pad else "F1"

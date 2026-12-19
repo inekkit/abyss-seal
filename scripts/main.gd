@@ -509,7 +509,8 @@ func show_run_results(ended_from_pause: bool) -> void:
 	Achievements.flush()
 	var screen := DEFEAT_SCENE.instantiate()
 	hud.modal_layer.add_child(screen)
-	screen.present(int(run_seconds), player_level, bosses_defeated, essence_earned, bank_run_essence() == OK, {
+	var saved := bank_run_essence() == OK
+	screen.present(run_seconds, player_level, bosses_defeated, essence_earned, saved, {
 		"damage": run_damage, "taken": player.damage_taken, "healed": player.healing_received,
 		"kills": run_kills, "trials": run_trials, "potions": potions_used, "cards": rewards.selected_cards,
 		"boss_cards": rewards.selected_cards.get("Реликвия босса", 0),

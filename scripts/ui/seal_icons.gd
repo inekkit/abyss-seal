@@ -1,5 +1,10 @@
 extends RefCounted
 
+const BADGE_ALPHA = preload("res://resources/badge_alpha.gdshader")
+static var badge_material: ShaderMaterial
+const BADGE_SHEET = preload("res://art/achievements/badges.png")
+const CHEST_SHEET = preload("res://art/ui/seal/trial-sigils-chest.png")
+const POTION = preload("res://art/items/healing-potion.png")
 const REWARDS = preload("res://art/ui/seal/reward-icons.png")
 const STATS = preload("res://art/ui/seal/stat-icons.png")
 const ESSENCE = preload("res://art/ui/seal/essence-shard.png")
@@ -34,7 +39,7 @@ const REWARD_SLOTS := {
 	"hunter": 15, "nomad": 15, "dusk": 13, "tempo": 1,
 }
 
-# Two-colour engraved silhouettes. One 14-bit row per scanline.
+# Двухцветные пиксельные силуэты. Каждая строка значка занимает 14 бит.
 const BADGES := {
 	"play": [0x0007,0x000f,0x001e,0x003c,0x1878,0x0cf0,0x07e0,0x03c0,0x07e0,0x0c30,0x1818,0x3800,0x3000],
 	"character": [0x03c0,0x07e0,0x0ff0,0x1e78,0x1c38,0x1a58,0x1818,0x0c30,0x07e0,0x1ff8,0x3bdc,0x318c,0x2004],
@@ -60,7 +65,145 @@ static var cache: Dictionary[String, AtlasTexture] = {}
 static var badges: Dictionary[String, ImageTexture] = {}
 
 
+# Значки главного меню. Один элемент сетки занимает два экранных пикселя.
+const MENU_PIXELS := {
+	"play": [
+		"..........oHHH",
+		".........oHHLo",
+		"........oHHLo.",
+		".......oHHLo..",
+		"......oHHLo...",
+		"..G..oHHLo....",
+		"..GGohHLo.....",
+		"...GGHLo......",
+		"...oAGG.......",
+		"..oLo.GG......",
+		".oLo...G......",
+		"GGo...........",
+		"GA............",
+		"..............",
+	],
+	"book": [
+		"..............",
+		".ooooo..ooooo.",
+		"ohHHHHooHHHHho",
+		"oLoooLhhLoooLo",
+		"oLoGoLhhLoGoLo",
+		"oLoGoLhhLoGoLo",
+		"oLoooLhhLoooLo",
+		"oLhhhLhhLhhhLo",
+		"oLoooLhhLoooLo",
+		"oHHHHLhhLHHHHo",
+		"ohhhhLGGLhhhho",
+		"oLLLLooooLLLLo",
+		".....oooo.....",
+		"..............",
+	],
+	"achievement": [
+		"..............",
+		"..oHHHHHHHHo..",
+		"oooGAGGGGGGooo",
+		"GGoGAGGGGGAoGG",
+		"GoLGAHGGGGAoAG",
+		"AGoGAHGGGGAoGA",
+		".AGoGAGGGGoGA.",
+		"..AAoGAGGoAA..",
+		".....oGGo.....",
+		"......HA......",
+		".....oGAo.....",
+		"....oHHGGo....",
+		"...oLLLLLLo...",
+		"..............",
+	],
+	"mastery": [
+		"......GG......",
+		".....GHAG.....",
+		"....GHGGAG....",
+		".....GAAG.....",
+		"......GG......",
+		"......hh......",
+		"..hhhhhhhhhh..",
+		"..h...h....h..",
+		".oHo..h...oHo.",
+		"oHLLo.H..oHLLo",
+		".oLo.HLHo.oLo.",
+		"....oHLLLo....",
+		".....oLLo.....",
+		"......oo......",
+	],
+	"settings": [
+		".....oHHo.....",
+		"..HH.oHLo.HH..",
+		".HHHHHHHHHHHL.",
+		".oHLhhhhhLhLo.",
+		"..HLhhoohhLL..",
+		"oHHhhoGGoLhHHo",
+		"HHhhoGHAGoLhhL",
+		"LhhhoGAAAoLhhL",
+		"oLLhhoAAoLhLLo",
+		"..LLhhoohhLL..",
+		".oLLhhhhhLLLo.",
+		".oLLLLLLLLLLo.",
+		"..oo.oLLo.oo..",
+		".....oLLo.....",
+	],
+	"quill": [
+		".........oHHHH",
+		".......oHHHHLo",
+		"......oHHHhLLo",
+		".....oHHHhLLo.",
+		"....oHHHhLo...",
+		"....oHHhLLLo..",
+		"...oHHhLLLo...",
+		"...oLhLoo.....",
+		"...oGLLo......",
+		"...GAoo.......",
+		"..GA..........",
+		".GA...oHHHHHo.",
+		"G....oLLLLLLo.",
+		"..............",
+	],
+	"exit": [
+		"..oooooo......",
+		".oHHHHHHo.....",
+		".oHLooLLo.....",
+		".oHL.oLLo.G...",
+		".oHL.oLo..HG..",
+		".oHL.o....GHG.",
+		".oHL.GHHHHHHHG",
+		".oHL.AGGGGGGGA",
+		".oHL.o....GGA.",
+		".oHL.oLo..GA..",
+		".oHL.oLLo.A...",
+		".oHLooLLo.....",
+		".oHHHHHHo.....",
+		"..oooooo......",
+	],
+}
+const MENU_COLORS := {
+	"o": Color("#382451"), "L": Color("#936DCA"), "h": Color("#C7AEFF"),
+	"H": Color("#FFF3E3"), "G": Color("#FFD07E"), "A": Color("#C67A48"),
+}
+
+
+static func main_menu(key: String) -> ImageTexture:
+	var cache_key := "main/" + key
+	if badges.has(cache_key):
+		return badges[cache_key]
+	var image := Image.create_empty(28, 28, false, Image.FORMAT_RGBA8)
+	var rows: Array = MENU_PIXELS[key]
+	for y in rows.size():
+		var row: String = rows[y]
+		for x in row.length():
+			if row[x] != ".":
+				image.fill_rect(Rect2i(2 * x, 2 * y, 2, 2), MENU_COLORS[row[x]])
+	badges[cache_key] = ImageTexture.create_from_image(image)
+	return badges[cache_key]
+
+
 static func menu(key: String) -> ImageTexture:
+	if MENU_PIXELS.has(key):
+		return main_menu(key)
 	if not BADGES.has(key):
 		return null
 	if badges.has(key):
@@ -84,6 +227,39 @@ static func menu(key: String) -> ImageTexture:
 
 
 
+# Статистика использует детальные символы, навигация — компактные силуэты.
+static func set_detail(icon: TextureRect, texture: Texture2D) -> void:
+	icon.texture = texture
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if texture is AtlasTexture and texture.atlas == BADGE_SHEET:
+		if badge_material == null:
+			badge_material = ShaderMaterial.new()
+			badge_material.shader = BADGE_ALPHA
+		icon.material = badge_material
+	else:
+		icon.material = null
+
+
+static func metric(key: String) -> Texture2D:
+	match key:
+		"time": return reward("ultimate_cooldown")
+		"level": return badge(1)
+		"bosses": return badge(4)
+		"trials": return badge(9)
+		"kills": return badge(3)
+		"damage_dealt": return reward("damage")
+		"damage_taken": return reward("guard")
+		"dps": return reward("tempo")
+		"healing": return reward("regeneration")
+		"potions": return POTION
+		"chest": return slice(CHEST_SHEET, "chest", 0, 2)
+		_: return reward(key)
+
+
+static func badge(index: int) -> AtlasTexture:
+	return slice(BADGE_SHEET, "badge/%d" % index, index)
+
+
 static func reward(key: String, fallback: int = 12) -> Texture2D:
 	if key == "second_chance":
 		return SECOND_CHANCE
@@ -96,12 +272,12 @@ static func reward(key: String, fallback: int = 12) -> Texture2D:
 	return slice(REWARDS, "reward/%d" % index, index)
 
 
-static func slice(sheet: Texture2D, key: String, index: int) -> AtlasTexture:
+static func slice(sheet: Texture2D, key: String, index: int, columns: int = 4) -> AtlasTexture:
 	if not cache.has(key):
-		var tile := sheet.get_size() / 4.0
+		var tile := Vector2.ONE * (sheet.get_width() / float(columns))
 		var texture := AtlasTexture.new()
 		texture.atlas = sheet
-		texture.region = Rect2(Vector2(index % 4, floori(index / 4.0)) * tile, tile)
+		texture.region = Rect2(Vector2(index % columns, floori(index / float(columns))) * tile, tile)
 		texture.filter_clip = true
 		cache[key] = texture
 	return cache[key]

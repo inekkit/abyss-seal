@@ -1,5 +1,6 @@
 extends RefCounted
 
+const EncounterMeter = preload("res://scripts/ui/encounter_meter.gd")
 const EventArt = preload("res://scripts/ui/event_art.gd")
 const SlimeWall = preload("res://scripts/enemies/slime_wall.gd")
 const CombatStats = preload("res://scripts/combat_stats.gd")
@@ -27,14 +28,14 @@ var hud_canvas: CanvasLayer
 var objective_status: Label
 var objective_sigils: TrialSigils
 var boss_panel: PanelContainer
-var boss_health: ProgressBar
+var boss_health: EncounterMeter
 var boss_title: Label
 var build_status: Label
 var build_synergy_status: Label
 var chest_status: Label
 var ability_status: Label
 var ability_heading: Label
-var ability_progress: ProgressBar
+var ability_progress: EncounterMeter
 var attack_range_label: Label
 var event_modifier_label: Label
 var level_label: Label
@@ -44,17 +45,16 @@ var potion_count: Label
 var potion_count_tween: Tween
 var combat_hint: Label
 var quest_countdown: Label
-var health_bar: ProgressBar
+var health_bar: EncounterMeter
 var health_bar_holder: Control
 var health_impact_tween: Tween
 var objective_stack: VBoxContainer
 var health_values: Label
-var health_fill: StyleBoxFlat
 var health_color_tween: Tween
 var health_target_color := Color.TRANSPARENT
 var alert_stack: VBoxContainer
 var wall_alert: Label
-var experience_bar: ProgressBar
+var experience_bar: EncounterMeter
 var event_label: Label
 var event_row: HBoxContainer
 var event_icon: TextureRect
@@ -66,7 +66,7 @@ var notification_panel: PanelContainer
 var quest_label: Label
 var quest_description_label: Label
 var quest_button: Button
-var rift_progress_bar: ProgressBar
+var rift_progress_bar: EncounterMeter
 var quest_mage_guide: QuestMageGuide
 
 
@@ -91,9 +91,6 @@ func create_revive_hud(row: HBoxContainer) -> void:
 	revive_icon.texture = SealIcons.reward("second_chance")
 	revive_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(revive_icon)
-	var divider := VSeparator.new()
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(divider)
 	game.player.revive_state_changed.connect(update_revive_hud)
 	update_revive_hud()
 
@@ -111,9 +108,6 @@ func update_revive_hud() -> void:
 
 
 func create_potion_hud(row: HBoxContainer) -> void:
-	var divider := VSeparator.new()
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(divider)
 	var stock := VBoxContainer.new()
 	stock.name = "PotionStock"
 	stock.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -224,7 +218,7 @@ func build_summary(detailed := false) -> String:
 			var deal: Array = RunDiscoveries.DEALS[id]
 			parts.append("%s · %s" % [deal[0], deal[1]])
 		var upgrade_names := {"damage": "Урон", "cooldown": "Темп основных атак", "range": "Дальность",
-			"ultimate": "Особая способность", "crit_chance": "Шанс крита", "crit_damage": "Урон крита",
+			"ultimate": "Уникальная способность", "crit_chance": "Шанс крита", "crit_damage": "Урон крита",
 			"auto_heal": "Живительный поток", "multi_shot": "Раздвоение чар", "dodge": "Шаг сквозь тень"}
 		for item in RunTraits.COMMON:
 			upgrade_names[item[0]] = item[1]
@@ -251,11 +245,10 @@ func update_health_ui(current_health: float, maximum_health: float) -> void:
 	if health_color_tween != null:
 		health_color_tween.kill()
 	if health_target_color == Color.TRANSPARENT or current_health <= 0.0:
-		health_fill.bg_color = color
-		health_fill.border_color = color.lightened(0.42)
+		health_bar.tint = color
 	else:
 		health_color_tween = game.create_tween()
-		health_color_tween.tween_property(health_fill, "bg_color", color, 0.23)
+		health_color_tween.tween_property(health_bar, "tint", color, 0.23)
 	health_target_color = color
 
 
@@ -375,6 +368,7 @@ func create_objective_hud(canvas: CanvasLayer) -> void:
 	layout.add_theme_constant_override("separation", 7)
 	panel.add_child(layout)
 	objective_status = Label.new()
+	shade_label(objective_status)
 	objective_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	objective_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	objective_status.add_theme_font_size_override("font_size", 14)
@@ -394,14 +388,14 @@ func create_objective_hud(canvas: CanvasLayer) -> void:
 	var boss_layout := VBoxContainer.new()
 	boss_panel.add_child(boss_layout)
 	boss_title = Label.new()
+	shade_label(boss_title)
 	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	boss_title.add_theme_font_override("font", SealFrame.TITLE_FONT)
-	boss_title.add_theme_font_size_override("font_size", 16)
+	boss_title.add_theme_font_size_override("font_size", 18)
+	boss_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	boss_layout.add_child(boss_title)
-	boss_health = ProgressBar.new()
-	boss_health.custom_minimum_size.y = 10
-	boss_health.show_percentage = false
-	SealFrame.progress(boss_health, Color("#E49478"))
+	boss_health = EncounterMeter.new()
+	boss_health.custom_minimum_size.y = 30
 	boss_layout.add_child(boss_health)
 
 
@@ -438,16 +432,21 @@ func update_objective_hud() -> void:
 		objective_status.text = status
 
 
-func use_hud_style(panel: PanelContainer, opacity: float = 0.40) -> void:
-	var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	style.bg_color.a = minf(opacity + 0.09, 1.0)
-	style.border_color.a = 0.48
-	style.content_margin_left = 10.0
-	style.content_margin_right = 10.0
-	style.content_margin_top = 7.0
-	style.content_margin_bottom = 7.0
-	panel.add_theme_stylebox_override("panel", style)
-	SealFrame.border(panel, Color("#C7A0F2", 0.72), true)
+func use_hud_style(panel: PanelContainer) -> void:
+	var spacing := StyleBoxEmpty.new()
+	spacing.set_content_margin(SIDE_LEFT, 10.0)
+	spacing.set_content_margin(SIDE_RIGHT, 10.0)
+	spacing.set_content_margin(SIDE_TOP, 7.0)
+	spacing.set_content_margin(SIDE_BOTTOM, 7.0)
+	panel.add_theme_stylebox_override("panel", spacing)
+
+
+func shade_label(label: Label) -> void:
+	label.add_theme_color_override("font_shadow_color", Color("#090517"))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_color_override("font_outline_color", Color("#0D081B", 0.85))
+	label.add_theme_constant_override("outline_size", 3)
 
 
 func hide_quest_notification() -> void:
@@ -505,14 +504,28 @@ func update_magic_storm_ui() -> void:
 	rift_progress_bar.visible = true
 
 
+func style_run_bar(bar: ProgressBar, tint: Color, radius: int = 3) -> StyleBoxFlat:
+	# Без сглаживания округлые края образуют чёткие пиксельные ступеньки.
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#110C22", 0.84)
+	track.set_corner_radius_all(radius)
+	track.corner_detail = 5
+	track.anti_aliasing = false
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = tint
+	bar.add_theme_stylebox_override("background", track)
+	bar.add_theme_stylebox_override("fill", fill)
+	return fill
+
+
 func create_ability_hud(canvas: CanvasLayer) -> void:
 	var panel := PanelContainer.new()
 	panel.name = "AbilityHud"
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	panel.offset_left = -232
-	panel.offset_right = -12
-	panel.offset_top = -90
-	panel.offset_bottom = -10
+	panel.offset_left = -244
+	panel.offset_right = -24
+	panel.offset_top = -82
+	panel.offset_bottom = -2
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	use_hud_style(panel)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -535,12 +548,10 @@ func create_ability_hud(canvas: CanvasLayer) -> void:
 	ability_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(ability_status)
 
-	ability_progress = ProgressBar.new()
-	ability_progress.custom_minimum_size.y = 5
+	ability_progress = EncounterMeter.new()
 	ability_progress.max_value = game.abilities.profile["cooldown"]
-	ability_progress.show_percentage = false
 	content.add_child(ability_progress)
-	SealFrame.progress(ability_progress, game.abilities.profile["color"])
+	ability_progress.configure_player(game.abilities.profile["color"])
 	attack_range_label = Label.new()
 	attack_range_label.add_theme_font_size_override("font_size", 14)
 	attack_range_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -648,10 +659,10 @@ func create_build_hud(canvas: CanvasLayer) -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	panel.name = "BuildHUD"
-	panel.offset_left = 12
-	panel.offset_right = 230
-	panel.offset_top = -88
-	panel.offset_bottom = -10
+	panel.offset_left = 24
+	panel.offset_right = 242
+	panel.offset_top = -80
+	panel.offset_bottom = -2
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	use_hud_style(panel)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -777,12 +788,13 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	notification_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notification_panel.hide()
 	objective_stack.add_child(notification_panel)
-	use_hud_style(notification_panel, 0.47)
+	use_hud_style(notification_panel)
 
 	var notification_layout := VBoxContainer.new()
 	notification_panel.add_child(notification_layout)
 
 	quest_label = Label.new()
+	shade_label(quest_label)
 	quest_label.text = ""
 	quest_label.add_theme_font_size_override("font_size", 15)
 	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -790,6 +802,7 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	notification_layout.add_child(quest_label)
 
 	quest_description_label = Label.new()
+	shade_label(quest_description_label)
 	quest_description_label.text = ""
 	quest_description_label.add_theme_font_size_override("font_size", 14)
 	quest_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -797,16 +810,16 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	notification_layout.add_child(quest_description_label)
 
 	quest_countdown = Label.new()
+	shade_label(quest_countdown)
 	quest_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quest_countdown.add_theme_font_size_override("font_size", 14)
 	quest_countdown.hide()
 	notification_layout.add_child(quest_countdown)
 
-	rift_progress_bar = ProgressBar.new()
-	rift_progress_bar.custom_minimum_size.y = 7
+	rift_progress_bar = EncounterMeter.new()
+	rift_progress_bar.custom_minimum_size.y = 20
 	rift_progress_bar.max_value = RunController.RIFT_SEAL_TIME
 	rift_progress_bar.value = 0.0
-	rift_progress_bar.show_percentage = false
 	rift_progress_bar.visible = false
 	notification_layout.add_child(rift_progress_bar)
 
@@ -857,7 +870,7 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	reward_progress_bar.max_value = RunController.MASS_KILL_INTERVAL
 	reward_progress_bar.value = 0.0
 	reward_progress_bar.show_percentage = false
-	SealFrame.progress(reward_progress_bar)
+	style_run_bar(reward_progress_bar, Color("#B18BF2"))
 	reward_progress_bar.visible = false
 	alert_stack.add_child(reward_progress_bar)
 
@@ -893,7 +906,7 @@ func create_vitals(canvas: CanvasLayer) -> void:
 	canvas.add_child(bottom_hud)
 
 	var vitals_row := HBoxContainer.new()
-	vitals_row.add_theme_constant_override("separation", 12)
+	vitals_row.add_theme_constant_override("separation", 26)
 	vitals_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_hud.add_child(vitals_row)
 	create_revive_hud(vitals_row)
@@ -914,16 +927,13 @@ func create_vitals(canvas: CanvasLayer) -> void:
 	health_bar_holder.custom_minimum_size.y = 19.0
 	health_bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_layout.add_child(health_bar_holder)
-	health_bar = ProgressBar.new()
+	health_bar = EncounterMeter.new()
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health_bar.max_value = game.player.max_health
 	health_bar.value = game.player.health
-	health_bar.show_percentage = false
 	health_bar_holder.add_child(health_bar)
 	health_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	SealFrame.progress(health_bar, Color("#6BDD98"))
-	health_fill = health_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
-	health_bar.add_theme_stylebox_override("fill", health_fill)
+	health_bar.configure_player(Color("#50D59E"))
 	health_values = Label.new()
 	health_values.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	health_values.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -934,10 +944,8 @@ func create_vitals(canvas: CanvasLayer) -> void:
 	health_bar.add_child(health_values)
 	health_values.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	experience_bar = ProgressBar.new()
-	experience_bar.custom_minimum_size.y = 6
-	experience_bar.show_percentage = false
-	SealFrame.progress(experience_bar, Color("#A779E0"))
+	experience_bar = EncounterMeter.new()
+	experience_bar.configure_player(Color("#A779E0"))
 	bottom_layout.add_child(experience_bar)
 
 	update_experience_ui()
@@ -1281,8 +1289,7 @@ func show_event(kind: int) -> void:
 func show_boss(boss: ArenaBoss) -> void:
 	boss_title.text = boss.boss_name
 	boss_title.modulate = boss.accent.lightened(0.44)
-	boss_health.max_value = boss.max_health
-	boss_health.value = boss.health
+	boss_health.configure_boss(boss.fight_style == ArenaBoss.Style.ECLIPSE, boss.max_health, boss.health)
 
 
 func show_trial(title: String, description: String) -> void:
@@ -1308,9 +1315,7 @@ func show_trial_failure() -> void:
 
 
 func start_trial_progress(limit: float) -> void:
-	rift_progress_bar.max_value = limit
-	rift_progress_bar.value = 0.0
-	rift_progress_bar.show_percentage = false
+	rift_progress_bar.configure_trial(game.current_quest_index, limit)
 	rift_progress_bar.show()
 
 

@@ -6,7 +6,6 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 const SealIcons = preload("res://scripts/ui/seal_icons.gd")
-const PLAYER_SCENE = preload("res://scenes/player/player.tscn")
 const ClassicPortraits = preload("res://scripts/spells/classic_ultimate_cut_in.gd")
 const PORTRAIT_SHADER = preload("res://resources/roster_portrait.gdshader")
 const ESSENCE_ICON = preload("res://art/ui/seal/essence-shard.png")
@@ -36,7 +35,6 @@ const NAVIGATION_ART = preload("res://art/ui/seal/carousel-arrow.png")
 
 var preview_index := 0
 var selected_index := -1
-var default_frames: SpriteFrames
 var classic_artworks: Array[Texture2D] = []
 var preview_sprite := AnimatedSprite2D.new()
 var preview_bounds := Rect2()
@@ -53,9 +51,6 @@ var roster_slide: Tween
 
 func _ready() -> void:
 	ArcaneAudio.set_run_context(false)
-	var base_player := PLAYER_SCENE.instantiate()
-	default_frames = (base_player.get_node("AnimatedSprite2D") as AnimatedSprite2D).sprite_frames
-	base_player.free()
 	var sheet := ClassicPortraits.PORTRAITS.get_image()
 	for kind in Characters.available():
 		var region := ClassicPortraits.portrait_for(kind).region
@@ -87,6 +82,7 @@ func _ready() -> void:
 
 	build_essence_header()
 	GameSettings.input_device_changed.connect(refresh_character_hint)
+	Achievements.progress_reset.connect(_restore_selection)
 	_refresh_roster()
 	var title: Label = panel.get_node("Padding/Content/Header/TitleLabel")
 	title.add_theme_font_override("font", SealFrame.TITLE_FONT)
@@ -122,6 +118,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu_tab_next"):
 		get_viewport().set_input_as_handled()
 		_step_character(1)
+		return
+	if get_viewport().gui_get_focus_owner() not in roster_cards:
 		return
 	if event.is_action_pressed("ui_left"):
 		get_viewport().set_input_as_handled()
@@ -262,10 +260,15 @@ func _refresh_roster() -> void:
 	roster = Characters.available()
 	roster_start = 0
 	_create_roster_cards()
-	var equipped: int = GameSettings.values["classic_character"]
-	_show_character(equipped if roster.has(equipped) else roster[0])
-	equip_preview(false)
+	_restore_selection()
 	_position_roster(false)
+
+
+func _restore_selection() -> void:
+	var equipped: int = GameSettings.values["classic_character"]
+	selected_index = equipped if Mastery.character_unlocked(equipped) else Characters.Kind.ARCANIST
+	Characters.selected = selected_index
+	_show_character(selected_index)
 
 
 func _last_roster_start() -> int:
@@ -273,8 +276,7 @@ func _last_roster_start() -> int:
 
 
 func _select_roster_card(slot: int) -> void:
-	_show_character(roster[slot])
-	equip_preview()
+	_select_character(roster[slot])
 
 
 func _focused_roster_card() -> Button:
@@ -399,9 +401,6 @@ func _show_character(index: int) -> void:
 func _show_gameplay_preview(kind: int, tint: Color) -> void:
 	var frames := Characters.frames_for(kind)
 	var animation := &"idle"
-	if frames == null:
-		frames = default_frames
-		animation = &"walk"
 	preview_sprite.sprite_frames = frames
 	preview_sprite.self_modulate = tint
 	preview_bounds = Rect2()
@@ -422,6 +421,7 @@ func _layout_preview() -> void:
 		return
 	var ratio := minf((portrait.size.x - 22.0) / preview_bounds.size.x, portrait.size.y * 0.65 / preview_bounds.size.y)
 	var anchor := portrait.size * Vector2(0.5, 0.82)
+	# Привязываем изображение к нижней границе всех кадров, чтобы герой не подпрыгивал при смене кадра.
 	var feet := Vector2(preview_bounds.get_center().x, preview_bounds.end.y)
 	preview_sprite.scale = Vector2.ONE * ratio
 	preview_sprite.position = (anchor - feet * ratio).round()
@@ -432,29 +432,26 @@ func _on_select_pressed() -> void:
 	if not Mastery.character_unlocked(kind):
 		var result := Mastery.unlock_character(kind)
 		ArcaneAudio.play_ui(&"character_unlock" if result == OK else &"purchase_denied", 3)
-		_show_character(preview_index)
 		if result == OK:
-			equip_preview()
+			_select_character(kind)
 			play_button.grab_focus()
-		elif result != ERR_UNAVAILABLE:
-			best_time.text = "Не удалось сохранить покупку"
-			best_time.show()
+		else:
+			_show_character(kind)
+			if result != ERR_UNAVAILABLE:
+				best_time.text = "Не удалось сохранить покупку"
+				best_time.show()
 		return
 	ArcaneAudio.play_ui(&"ui_confirm", 3)
-	equip_preview()
+	_select_character(kind)
 
 
-func equip_preview(persist: bool = true) -> void:
-	var kind := preview_index
-	if not Mastery.character_unlocked(kind):
-		return
-	if selected_index == kind:
-		return
-	selected_index = kind
-	Characters.selected = selected_index
-	if persist and GameSettings.save_settings({"classic_character": selected_index}) != OK:
-		push_warning("Не удалось сохранить выбранного персонажа.")
-	_show_character(preview_index)
+func _select_character(kind: int) -> void:
+	if selected_index != kind and Mastery.character_unlocked(kind):
+		selected_index = kind
+		Characters.selected = kind
+		if GameSettings.save_settings({"classic_character": kind}) != OK:
+			push_warning("Не удалось сохранить выбранного персонажа.")
+	_show_character(kind)
 
 
 func _on_play_pressed() -> void:

@@ -115,7 +115,7 @@ static func border(target: Control, tint: Color = VIOLET, minimal := false) -> v
 
 
 func _ready() -> void:
-	# Containers may add the trim before they enter the scene tree.
+	# Контейнер может создать декоративную рамку до входа в дерево сцены.
 	set_process(button != null)
 
 
@@ -161,7 +161,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-# All trims are built from integer steps on a two-pixel grid.
+# Декоративные рамки рисуются ступенями по два пикселя.
 func _draw() -> void:
 	if size.x < 14 or size.y < 12:
 		return

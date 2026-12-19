@@ -85,7 +85,7 @@ func show_upgrade_cards() -> void:
 		Characters.Kind.JINWOO: "взмахов клинка",
 		Characters.Kind.CAPRI: "цифровых импульсов",
 	}.get(game.abilities.kind, "атак")
-	var speed_description := "Интервал между основными атаками −%d%%"
+	var speed_description := "Пауза между основными атаками −%d%%"
 	if game.abilities.eva != null:
 		speed_description += ". Ева быстрее замахивается копьём."
 	elif game.abilities.kind == Characters.Kind.REM:
@@ -120,16 +120,16 @@ func show_upgrade_cards() -> void:
 	if game.crit_chance < CombatStats.MAX_CRIT_CHANCE - 0.0001:
 		upgrades.append({"id": "crit_chance", "name": "Точное попадание", "description": "Шанс критического удара: %d%% → %d%%."})
 	if game.crit_damage < CombatStats.MAX_CRIT_DAMAGE - 0.0001:
-		upgrades.append({"id": "crit_damage", "name": "Разящий удар", "description": "Урон крита: %d%% → %d%% от обычного."})
+		upgrades.append({"id": "crit_damage", "name": "Разящий удар", "description": "Критический урон: %d%% → %d%% от обычного."})
 	if game.cooldown_multiplier <= RunController.MIN_AUTOATTACK_COOLDOWN_SCALE:
 		upgrades = upgrades.filter(func(upgrade: Dictionary) -> bool: return upgrade["id"] != "cooldown")
 	if game.ultimate_upgrades < RunController.MAX_ULTIMATE_UPGRADES and can_upgrade_ultimate():
-		var bonus_description := "Перезарядка особой способности −%d%%"
+		var bonus_description := "Перезарядка уникальной способности −%d%%"
 		if uses_berserk():
 			bonus_description = "Длительность берсерка +%d%% (макс. 8 с)"
 		upgrades.append({
 			"id": "ultimate",
-			"name": str(game.abilities.profile.get("ability", "Особая способность")),
+			"name": str(game.abilities.profile.get("ability", "Уникальная способность")),
 			"description": bonus_description,
 		})
 	var signature_ids := ["flail_size", "splash_power", "beam_width", "marin_burst", "jinwoo_venom", "capri_trace"]
@@ -152,7 +152,7 @@ func show_upgrade_cards() -> void:
 			card.description = "Доп. опыт с каждой пятой сферы: +%d → +%d ед." % [rank, rank + 1]
 	var special := {}
 	if not game.player.revive_spent and not game.player.revive_available and game.player_level >= 6 and randf() < 0.025:
-		special = {"id": "second_chance", "name": "Второй шанс", "description": "Один раз за забег переживи смертельный удар. Восстановит 40% HP и даст 1,6 сек. защиты."}
+		special = {"id": "second_chance", "name": "Второй шанс", "description": "Один раз за забег спасает от смерти, возвращает 40% здоровья и даёт защиту на 1,6 с."}
 	elif game.run_traits.rank("recovery") < 4 and game.player.health / game.player.max_health <= 0.40 and randf() < 0.38:
 		special = {"id": "recovery", "name": "Запас жизни", "description": "Максимум здоровья +12 HP. Сразу восстанавливает 30 HP."}
 	elif game.player_level >= 8 and randf() < 0.18:
@@ -449,7 +449,7 @@ func show_quest_reward_cards() -> bool:
 		available_rewards.append({
 			"id": "multi_shot",
 			"name": "Запас игл" if game.abilities.kind == Characters.Kind.MARIN else "Раздвоение чар",
-			"description": "Количество %s +1 (сейчас: %d, максимум: %d)" % [unit, game.projectile_count, RunController.MAX_PROJECTILES]
+			"description": "Число %s за залп: %d → %d." % [unit, game.projectile_count, game.projectile_count + 1]
 		})
 
 	if game.auto_heal_percent + 0.0001 < RunController.AUTO_HEAL_MAX_PERCENT:
@@ -464,7 +464,7 @@ func show_quest_reward_cards() -> bool:
 		available_rewards.append({
 			"id": "mass_kill",
 			"name": "Арканная вспышка",
-			"description": "Раз в %d сек. наносит %d + %d%% от макс. HP обычным врагам в радиусе %d. Ждёт цели." % [int(RunController.MASS_KILL_INTERVAL), int(RunController.ARCANE_FLASH_BASE_DAMAGE), roundi(RunController.ARCANE_FLASH_HEALTH_FRACTION * 100.0), int(RunController.ARCANE_FLASH_RADIUS)]
+			"description": "Раз в %d с бьёт обычных врагов в радиусе %d ед. Урон каждому: %d + %d%% его макс. HP." % [int(RunController.MASS_KILL_INTERVAL), int(RunController.ARCANE_FLASH_RADIUS), int(RunController.ARCANE_FLASH_BASE_DAMAGE), roundi(RunController.ARCANE_FLASH_HEALTH_FRACTION * 100.0)]
 		})
 
 	if available_rewards.is_empty() and game.hero_trial_perk:
@@ -561,7 +561,7 @@ func show_boss_reward() -> void:
 	game.choice_overlay.open_choice("Реликвия босса", "Выбери один дар до конца забега.")
 	var relics: Array[Dictionary] = []
 	if can_upgrade_ultimate():
-		relics.append({"id": "focus", "name": "Осколок вечности", "description": "Берсерк длится на 20% дольше (макс. 8 с)." if uses_berserk() else "Откат особой способности −20%."})
+		relics.append({"id": "focus", "name": "Осколок вечности", "description": "Берсерк длится на 20% дольше (макс. 8 с)." if uses_berserk() else "Перезарядка способности: " + cooldown_change(0.20)})
 	if game.boss_guard_rank < 3:
 		relics.append({"id": "guard", "name": "Печать покрова", "description": "Снижает входящий урон на 12%% (%d/3)." % (game.boss_guard_rank + 1)})
 	if game.boss_stride_rank < RunController.MAX_BOSS_STRIDE_RANK:
@@ -802,9 +802,34 @@ func show_altar_deals() -> void:
 	for _index in range(mini(2, options.size())):
 		var index := options.find(preference) if _index == 0 and options.has(preference) else game.run_traits.rng.randi_range(0, options.size() - 1)
 		var id: String = options.pop_at(index)
-		game.choice_overlay.add_choice_card(RunDiscoveries.card(id, RunDiscoveries.DEALS, "Сделка"), take_altar_deal.bind(id), Color("#B897EC"))
+		game.choice_overlay.add_choice_card(altar_card(id), take_altar_deal.bind(id), Color("#B897EC"))
 	game.choice_overlay.add_choice_card({"id": "back", "name": "Уйти", "description": "Ничего не менять."}, finish_upgrade_choice, Color("#998AB5"))
 	game.choice_overlay.focus_card(-1)
+
+
+func altar_card(id: String) -> Dictionary:
+	var card := RunDiscoveries.card(id, RunDiscoveries.DEALS, "Сделка")
+	match id:
+		"flesh":
+			var benefit := "Урон основных атак +16%."
+			if game.abilities.kind == Characters.Kind.RUNES:
+				if game.rune_count < RunController.MAX_RUNES:
+					benefit = "+1 руна в каждом залпе."
+			elif not game.has_sweep_attack() and game.projectile_count < RunController.MAX_PROJECTILES:
+				benefit = "+1 снаряд в каждом залпе."
+			card.description = "Максимум здоровья −18 HP. " + benefit
+		"defense":
+			card.description = "Входящий урон +12%%. Шанс критического удара: %d%% → %d%%." % [
+				roundi(game.crit_chance * 100), roundi(minf(CombatStats.MAX_CRIT_CHANCE, game.crit_chance + 0.08) * 100)]
+		"conductor":
+			card.description = "Урон атак −10%%. Перезарядка способности: %s." % cooldown_change(0.16)
+	return card
+
+
+func cooldown_change(reduction: float) -> String:
+	var before := game.abilities.get_cooldown()
+	var after := maxf(game.abilities.minimum_cooldown(), before * (1.0 - reduction))
+	return ("%.1f → %.1f с" % [before, after]).replace(".", ",")
 
 
 func take_altar_deal(id: String) -> void:

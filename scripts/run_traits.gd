@@ -2,10 +2,10 @@ extends RefCounted
 
 const ORIGINS := {
 	"glass": {"name": "Хрупкая сила", "effect": "+22% к урону основных атак. −12 к максимуму HP.", "direction": "Урон, критические удары и взрывы.", "icon": "damage", "color": Color("#FFAE9D")},
-	"swift": {"name": "Быстрые чары", "effect": "Интервал основных атак −15%, их урон −8%.", "direction": "Темп, снаряды и повторные залпы.", "icon": "attack_speed", "color": Color("#B9D8FF")},
-	"mystic": {"name": "Проводник", "effect": "Перезарядка способности −20%. Входящий урон +6%.", "direction": "Частые способности и усиления после каста.", "icon": "ultimate", "color": Color("#D8B9FF")},
+	"swift": {"name": "Быстрые чары", "effect": "Пауза между атаками −15%, урон атак −8%.", "direction": "Темп, снаряды и повторные залпы.", "icon": "attack_speed", "color": Color("#B9D8FF")},
+	"mystic": {"name": "Проводник", "effect": "Перезарядка способности −20%. Входящий урон +6%.", "direction": "Чаще применяй способность и получай бонусы после неё.", "icon": "ultimate", "color": Color("#D8B9FF")},
 	"warden": {"name": "Хранитель", "effect": "Входящий урон −15%. Скорость движения −6%.", "direction": "Здоровье, защита и ответные удары.", "icon": "guard", "color": Color("#B5F0CD")},
-	"hunter": {"name": "Дальний дозор", "effect": "Дальность основных атак +22%. Интервал основных атак +5%.", "direction": "Дальность, зоны и контроль пространства.", "icon": "range", "color": Color("#F9CF95")},
+	"hunter": {"name": "Дальний дозор", "effect": "Дальность атак +22%, но пауза между ними на 5% дольше.", "direction": "Дальность, зоны и контроль пространства.", "icon": "range", "color": Color("#F9CF95")},
 	"harvester": {"name": "Собиратель", "effect": "+52 к радиусу сбора и +1 XP со сферы. Урон основных атак −8%.", "direction": "Опыт, притяжение сфер и бонусы за сбор.", "icon": "experience", "color": Color("#ACF6ED")},
 }
 
@@ -24,7 +24,7 @@ const DIRECTION_TAGS := {
 	"hunter": ["reach", "area", "control", "projectile_speed"], "harvester": ["collection", "xp"],
 }
 
-# Tags and base weight. Character and stat caps are evaluated when the live card pool is built.
+# Здесь заданы теги и базовый вес карт. Герой и пределы характеристик учитываются при составлении списка доступных карт.
 const CARD_DATA := {
 	"damage": [["power"], 1.0], "crit_chance": [["crit"], 0.80], "crit_damage": [["crit"], 0.82],
 	"cooldown": [["tempo"], 1.0], "ultimate": [["ability"], 1.15], "range": [["reach"], 0.95],
@@ -53,11 +53,11 @@ const COMMON := [
 	["vow_guard", "Каменная кожа", "Входящий урон −3%.", "guard", 3, 6],
 	["regeneration", "Заживление", "Раз в 4 с восстанавливает 1 HP за ранг.", "regeneration", 3, 5],
 	["magnet", "Тяготение", "Радиус сбора сфер +24 ед.", "magnet", 3, 4],
-	["experience", "Искра знаний", "Увеличивает дополнительный опыт с каждой пятой сферы.", "experience", 3, 6],
+	["experience", "Искра знаний", "Каждая пятая сфера даёт +1 XP за каждый ранг.", "experience", 3, 6],
 	["projectile_speed", "Быстрый полёт", "Скорость снарядов +8%.", "projectile_speed", 3, 4],
 ]
 
-# Rows: identifier, title, effect, icon, earliest level, minimum cards from this branch.
+# Каждая строка задаёт идентификатор, название, эффект, значок, минимальный уровень и необходимое число карт этой ветки.
 const PERKS := {
 	"glass": [
 		["last_stand", "Последний рубеж", "Ниже 35% HP урон чар +18%.", "damage", 6, 1],

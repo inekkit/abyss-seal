@@ -5,14 +5,14 @@ signal end_run_requested
 const SealFrame = preload("res://scripts/ui/seal_frame.gd")
 const SealIcons = preload("res://scripts/ui/seal_icons.gd")
 const TOTAL_ROWS := [
-	["damage_dealt", "Нанесено урона", "damage"],
-	["dps", "Урон в секунду", "tempo"],
-	["damage_taken", "Получено урона", "guard"],
-	["healing", "Восстановлено здоровья", "regeneration"],
-	["kills", "Врагов побеждено", "hunter"],
-	["trials", "Испытаний пройдено", "storm"],
-	["potions", "Выпито зелий", "auto_heal"],
-	["level", "Уровень", "focus"],
+	["damage_dealt", "Нанесено урона"],
+	["dps", "Урон в секунду"],
+	["damage_taken", "Получено урона"],
+	["healing", "Восстановлено здоровья"],
+	["kills", "Врагов побеждено"],
+	["trials", "Испытаний пройдено"],
+	["potions", "Выпито зелий"],
+	["level", "Уровень"],
 ]
 const STAT_ROWS := [
 	["crit_damage", "Критический урон", "crit_damage"],
@@ -92,7 +92,8 @@ func build_metrics_panel(layout: HBoxContainer, panel_name: String, heading: Str
 		line.add_theme_constant_override("separation", 10)
 		stats.add_child(line)
 		var icon := TextureRect.new()
-		icon.texture = SealIcons.reward(info[2])
+		var texture := SealIcons.metric(info[0]) if panel_name == "RunTotals" else SealIcons.reward(info[2])
+		SealIcons.set_detail(icon, texture)
 		icon.custom_minimum_size = Vector2(22.0, 22.0)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

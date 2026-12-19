@@ -1,11 +1,9 @@
 extends Control
 
 const Characters = preload("res://scripts/player/characters.gd")
-const PLAYER = preload("res://scenes/player/player.tscn")
 const INK = preload("res://scripts/ui/play_character_silhouette.gdshader")
 
 var figure := AnimatedSprite2D.new()
-var frames_fallback: SpriteFrames
 var bounds := Rect2()
 var fade: Tween
 
@@ -27,13 +25,6 @@ func _ready() -> void:
 func show_character(kind: int, variant: int) -> void:
 	var frames := Characters.frames_for(kind, variant)
 	var motion := &"idle"
-	if frames == null:
-		if frames_fallback == null:
-			var base := PLAYER.instantiate()
-			frames_fallback = (base.get_node("AnimatedSprite2D") as AnimatedSprite2D).sprite_frames
-			base.free()
-		frames = frames_fallback
-		motion = &"walk"
 	if figure.sprite_frames != frames:
 		figure.sprite_frames = frames
 		bounds = Rect2()
