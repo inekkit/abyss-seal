@@ -1,7 +1,11 @@
+class_name RunController
 extends Node2D
 
+const RunHud = preload("res://scripts/ui/run_hud.gd")
+const RunRewards = preload("res://scripts/run_rewards.gd")
+const RewardCards = preload("res://scripts/ui/reward_cards.gd")
+
 const SpellTrajectory = preload("res://scripts/spells/spell_trajectory.gd")
-const HeroRewards = preload("res://scripts/hero_rewards.gd")
 const CombatStats = preload("res://scripts/combat_stats.gd")
 const ReviveWings = preload("res://scripts/spells/revive_wings.gd")
 const ClassicUltimateCutIn = preload("res://scripts/spells/classic_ultimate_cut_in.gd")
@@ -9,8 +13,6 @@ const GojoDomainCutIn = preload("res://scripts/spells/gojo_domain_cut_in.gd")
 const ExperimentalUltimateCutIn = preload("res://scripts/spells/experimental_ultimate_cut_in.gd")
 
 const Characters = preload("res://scripts/player/characters.gd")
-const SealFrame = preload("res://scripts/ui/seal_frame.gd")
-const SealIcons = preload("res://scripts/ui/seal_icons.gd")
 const CharacterAbility = preload("res://scripts/player/character_ability.gd")
 const RUNE_STEP := 4
 const MAX_RUNES := 16
@@ -18,7 +20,6 @@ const MAX_RUNES := 16
 const ArenaLayout = preload("res://scripts/arena_layout.gd")
 const BuildChest = preload("res://scripts/build_chest.gd")
 const RunTraits = preload("res://scripts/run_traits.gd")
-const TrialSigils = preload("res://scripts/ui/trial_sigils.gd")
 const BossBag = preload("res://scripts/enemies/boss_bag.gd")
 const FloatingCombatText = preload("res://scripts/ui/damage_marker.gd")
 const ArenaEventRuntime = preload("res://scripts/arena_event_runtime.gd")
@@ -76,7 +77,6 @@ const LonginusSpear = preload("res://scripts/spells/longinus_spear.gd")
 const RamGale = preload("res://scripts/spells/ram_gale.gd")
 const ZoltraakBeam = preload("res://scripts/spells/zoltraak_beam.gd")
 const FlowerField = preload("res://scripts/spells/flower_field.gd")
-const QuestMageGuide = preload("res://scripts/ui/quest_mage_guide.gd")
 const CapriVisual = preload("res://scripts/spells/capri_effect.gd")
 const CapriTrace = preload("res://scripts/spells/capri_trace.gd")
 const CAPRI_RANGE := 298.0
@@ -131,10 +131,8 @@ const WAVE_DURATION: float = 30.0
 
 const RIFT_SEAL_RADIUS: float = 126.0
 const HealingPotion = preload("res://scripts/healing_potion.gd")
-const RewardShortcuts = preload("res://scripts/ui/reward_shortcuts.gd")
 const POTION_LIMIT := 1
 const POTION_HEALTH_FRACTION := 0.75
-const AimReticle = preload("res://scripts/ui/aim_reticle.gd")
 const RIFT_SEAL_TIME: float = 4.5
 const RIFT_MIN_DISTANCE_FROM_PLAYER: float = 300.0
 
@@ -179,13 +177,13 @@ var base_move_speed := 1.0
 var base_attack_range := 1.0
 var magnet_timer: Timer
 var experience_magnet: PickupArt
-var magnet_hint: Label
+
 var active_flower_field: FlowerField
 var shake_strength := 0.0
 var shake_phase := 0.0
 var mastery_ranks: Dictionary
-var modal_layer: CanvasLayer
-var hud_canvas: CanvasLayer
+
+
 var gojo_cut_in: GojoDomainCutIn
 var classic_cut_in: ClassicUltimateCutIn
 var experimental_cut_in: ExperimentalUltimateCutIn
@@ -209,44 +207,37 @@ var mage_attack_index := 0
 var crowd_scan_left := 0.0
 var offscreen_since: Dictionary[int, float] = {}
 var earned_chests := 0
-var pending_boss_reward := false
-var reward_committed := false
-var reward_hint_label: Label
+
+
 var objective_timer: Timer
 var quest_deadline: Timer
-var objective_status: Label
-var objective_sigils: TrialSigils
+
+
 var boss_bag := BossBag.new()
 var displayed_quest_seconds := -1
-var boss_panel: PanelContainer
-var boss_health: ProgressBar
-var boss_title: Label
+
+
 var arena := ArenaLayout.new()
 var build_chest: BuildChest
-var build_status: Label
-var build_synergy_status: Label
-var chest_status: Label
+
+
 var build_ranks := {"power": 0, "tempo": 0, "vitality": 0}
 const BuildFeedback = preload("res://scripts/ui/build_feedback.gd")
 const EvolvedZone = preload("res://scripts/spells/evolved_zone.gd")
-const BUILD_ICON_ALPHA = preload("res://resources/build_icon_alpha.gdshader")
 const ArenaProfile = preload("res://scripts/arena_profile.gd")
-const EventArt = preload("res://scripts/ui/event_art.gd")
-const BuildArt = preload("res://scripts/ui/build_art.gd")
 const RunDiscoveries = preload("res://scripts/run_discoveries.gd")
 const RunEvolutions = preload("res://scripts/run_evolutions.gd")
 var run_traits := RunTraits.new()
 var evolutions := RunEvolutions.new()
 var discoveries := RunDiscoveries.new()
-var pending_cursed_offer := false
-var pending_vow_evolution := false
+
+
 var abilities: CharacterAbility
 var rune_count := 4
 var gojo_next_red := false
 var ram_wind_pierce := 3
-var ability_status: Label
-var ability_heading: Label
-var ability_progress: ProgressBar
+
+
 var ability_hint_left := 0.0
 
 var spawn_timer: Timer
@@ -275,7 +266,7 @@ var attack_range_multiplier := 1.0
 var nazuna_double_slash := false
 var nazuna_splash_power := 1.10
 var sweep_rank := 0
-var attack_range_label: Label
+
 
 # Награды за прохождение испытаний.
 var projectile_count: int = 1
@@ -289,7 +280,7 @@ var base_spawn_interval := BASE_SPAWN_INTERVAL
 var boss_stride_rank := 0
 
 var event_director := ArenaEventDirector.new()
-var event_modifier_label: Label
+
 var event_spell_multiplier := 1.0
 var event_spawn_multiplier := 1.0
 var event_experience_bonus := 0
@@ -303,14 +294,11 @@ var next_champion_at := 105.0
 
 var event_starlight := false
 
-var level_label: Label
+
 var pause_menu: ColorRect
 var run_results_open := false
-var revive_icon: TextureRect
-var potion_hint: Label
-var potion_count: Label
-var potion_count_tween: Tween
-var combat_hint: Label
+
+
 var combat_hint_left := 0.0
 var potion_inventory := 0
 var manual_ready := true
@@ -338,48 +326,28 @@ var keeper_spheres := 0
 var keeper_bargain := false
 var precision_bargain := false
 var boss_guard_rank := 0
-var choice_category := ""
-var selected_cards: Dictionary = {}
-var quest_countdown: Label
+
+
 var thunder_vow_area := 1.0
 var rune_spiral_rank := 0
 var rune_echo_rank := 0
-var health_bar: ProgressBar
-var health_bar_holder: Control
-var health_impact_tween: Tween
-var objective_stack: VBoxContainer
-var health_values: Label
-var health_fill: StyleBoxFlat
-var health_color_tween: Tween
-var health_target_color := Color.TRANSPARENT
-var alert_stack: VBoxContainer
-var wall_alert: Label
+
+
 var arena_slime_wall: SlimeWall
 var next_slime_wall := FIRST_SLIME_WALL
-var experience_bar: ProgressBar
-var event_label: Label
-var event_row: HBoxContainer
-var event_icon: TextureRect
+
+
 var event_intro_left := 0.0
 var event_hud_debounce := 0.0
 var event_affix_text := ""
 var event_runtime := ArenaEventRuntime.new()
 var event_attack_interval_scale := 1.0
-var reward_progress_label: Label
-var reward_progress_bar: ProgressBar
-var flash_overlay: ColorRect
-var flash_tween: Tween
 
-var notification_panel: PanelContainer
-var quest_label: Label
-var quest_description_label: Label
-var quest_button: Button
-var rift_progress_bar: ProgressBar
 
-var choice_overlay: ColorRect
-var pending_quest_reward := false
-var card_container: VBoxContainer
-var reward_grid: HFlowContainer
+var choice_overlay: RewardCards
+var hud: RunHud
+var rewards: RunRewards
+
 
 var current_quest_index: int = -1
 var quest_active: bool = false
@@ -413,13 +381,15 @@ var magic_stones_collected: int = 0
 
 # Переменные задания с мобами.
 var quest_mobs_remaining: int = 0
-var quest_mage_guide: QuestMageGuide
+
 
 # Переменные задания со штормом.
 var storm_strikes: Array[Node2D] = []
 
 
 func _ready() -> void:
+	hud = RunHud.new(self)
+	rewards = RunRewards.new(self)
 	add_to_group("game_manager")
 	ArcaneAudio.set_run_context(true)
 	tutorial_run = GameSettings.tutorial_active
@@ -483,9 +453,9 @@ func _ready() -> void:
 	player.max_health += Mastery.bonus("health", mastery_ranks["health"])
 	player.health = player.max_health
 
-	player.health_changed.connect(update_health_ui)
+	player.health_changed.connect(hud.update_health_ui)
 	player.damage_received.connect(on_player_damage_received)
-	player.combat_feedback.connect(show_combat_feedback)
+	player.combat_feedback.connect(hud.show_combat_feedback)
 	player.player_died.connect(_on_player_died)
 	player.revived.connect(show_revive_wings)
 	player.death_animation_finished.connect(show_defeat, CONNECT_DEFERRED)
@@ -494,11 +464,11 @@ func _ready() -> void:
 	add_child(arena)
 	create_arena_scenery()
 	arena.generate()
-	create_interface()
+	hud.create_interface()
 	create_timers()
 	if tutorial_run:
 		start_tutorial_run()
-	update_reward_progress_ui()
+	hud.update_reward_progress_ui()
 
 
 func start_tutorial_run() -> void:
@@ -535,15 +505,15 @@ func show_run_results(ended_from_pause: bool) -> void:
 	cancel_gojo_cut_in()
 	cancel_classic_ultimate()
 	cancel_experimental_ultimate()
-	update_objective_hud()
+	hud.update_objective_hud()
 	Achievements.flush()
 	var screen := DEFEAT_SCENE.instantiate()
-	modal_layer.add_child(screen)
+	hud.modal_layer.add_child(screen)
 	screen.present(int(run_seconds), player_level, bosses_defeated, essence_earned, bank_run_essence() == OK, {
 		"damage": run_damage, "taken": player.damage_taken, "healed": player.healing_received,
-		"kills": run_kills, "trials": run_trials, "potions": potions_used, "cards": selected_cards,
-		"boss_cards": selected_cards.get("Реликвия босса", 0),
-		"chest_cards": selected_cards.get("Сундук с реликвиями", 0),
+		"kills": run_kills, "trials": run_trials, "potions": potions_used, "cards": rewards.selected_cards,
+		"boss_cards": rewards.selected_cards.get("Реликвия босса", 0),
+		"chest_cards": rewards.selected_cards.get("Сундук с реликвиями", 0),
 		"cause": player.death_source,
 	}, ended_from_pause)
 
@@ -617,12 +587,6 @@ func record_enemy_hit(amount: float, lethal: bool) -> void:
 		Achievements.record_max("run_kills", run_kills)
 
 
-func show_combat_feedback(message: String) -> void:
-	combat_hint.text = message
-	combat_hint.show()
-	combat_hint_left = 2.3
-
-
 func update_potions(delta: float) -> void:
 	if run_seconds >= next_potion:
 		next_potion = run_seconds + event_director.rng.randf_range(100.0, 145.0)
@@ -639,109 +603,22 @@ func update_potions(delta: float) -> void:
 			potion.queue_free()
 			ground_potions.remove_at(index)
 			potion_inventory += 1
-			refresh_potion_hud()
+			hud.refresh_potion_hud()
 	if combat_hint_left > 0.0:
 		combat_hint_left -= delta
 		if combat_hint_left <= 0.0:
-			combat_hint.hide()
+			hud.combat_hint.hide()
 
 
 func show_revive_wings() -> void:
 	var effect := ReviveWings.new()
 	effect.name = "ReviveWings"
 	effect.caster = player
-	hud_canvas.add_child(effect)
-	hud_canvas.move_child(effect, 0)
+	hud.hud_canvas.add_child(effect)
+	hud.hud_canvas.move_child(effect, 0)
 	effect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if achievement_run:
 		Achievements.add_stat("revivals")
-
-
-func create_revive_hud(row: HBoxContainer) -> void:
-	revive_icon = TextureRect.new()
-	revive_icon.name = "SecondChance"
-	revive_icon.custom_minimum_size = Vector2(47, 39)
-	revive_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	revive_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	revive_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	revive_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	revive_icon.texture = SealIcons.reward("second_chance")
-	revive_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(revive_icon)
-	var divider := VSeparator.new()
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(divider)
-	player.revive_state_changed.connect(update_revive_hud)
-	update_revive_hud()
-
-
-func update_revive_hud() -> void:
-	if player.revive_available:
-		revive_icon.self_modulate = Color.WHITE
-		revive_icon.accessibility_name = "Второй шанс готов"
-	elif player.revive_spent:
-		revive_icon.self_modulate = Color(0.59, 0.47, 0.70, 0.26)
-		revive_icon.accessibility_name = "Второй шанс использован"
-	else:
-		revive_icon.self_modulate = Color(0.59, 0.47, 0.70, 0.18)
-		revive_icon.accessibility_name = "Второй шанс не получен"
-
-
-func create_potion_hud(row: HBoxContainer) -> void:
-	var divider := VSeparator.new()
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(divider)
-	var stock := VBoxContainer.new()
-	stock.name = "PotionStock"
-	stock.alignment = BoxContainer.ALIGNMENT_CENTER
-	stock.add_theme_constant_override("separation", 0)
-	stock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(stock)
-	var contents := HBoxContainer.new()
-	contents.alignment = BoxContainer.ALIGNMENT_CENTER
-	contents.add_theme_constant_override("separation", 4)
-	contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stock.add_child(contents)
-	var icon := TextureRect.new()
-	icon.texture = HealingPotion.SPRITE
-	icon.material = HealingPotion.gleam_material(0.45)
-	icon.custom_minimum_size = Vector2(28, 28)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	contents.add_child(icon)
-	potion_count = Label.new()
-	potion_count.add_theme_font_override("font", SealFrame.TITLE_FONT)
-	potion_count.add_theme_font_size_override("font_size", 16)
-	potion_count.add_theme_color_override("font_color", Color("#FFE5E9"))
-	potion_count.add_theme_color_override("font_outline_color", Color("#81324E"))
-	potion_count.add_theme_constant_override("outline_size", 6)
-	potion_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	contents.add_child(potion_count)
-	potion_hint = Label.new()
-	potion_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	potion_hint.add_theme_font_size_override("font_size", 14)
-	potion_hint.add_theme_color_override("font_color", Color("#E8A5B5"))
-	potion_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stock.add_child(potion_hint)
-	refresh_potion_hud()
-	GameSettings.input_device_changed.connect(refresh_potion_hud)
-
-
-func refresh_potion_hud() -> void:
-	var amount := "%d/%d" % [potion_inventory, POTION_LIMIT]
-	if potion_count.text != amount:
-		if not potion_count.text.is_empty():
-			if potion_count_tween != null:
-				potion_count_tween.kill()
-			potion_count.pivot_offset = potion_count.size * 0.5
-			potion_count.scale = Vector2.ONE * 1.24
-			potion_count_tween = create_tween()
-			potion_count_tween.tween_property(potion_count, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		potion_count.text = amount
-	potion_count.modulate.a = 1.0 if potion_inventory > 0 else 0.65
-	potion_hint.text = GameSettings.potion_button_hint()
 
 
 func use_potion() -> void:
@@ -752,77 +629,7 @@ func use_potion() -> void:
 	if achievement_run:
 		Achievements.add_stat("potions_drunk")
 	player.restore_health(player.max_health * POTION_HEALTH_FRACTION)
-	refresh_potion_hud()
-
-
-func update_pause_stats() -> void:
-	if not pause_menu.visible:
-		return
-	var count := 0
-	for category in selected_cards:
-		if category != "Первый обет":
-			count += int(selected_cards[category])
-	var form_speed := abilities.eva.movement_scale() if abilities.eva != null else 1.0
-	var form_crit := LonginusSpear.BEAST_CRIT_CHANCE if abilities.eva != null and abilities.eva.is_beast() else 0.0
-	var reach := current_attack_range() if abilities.eva == null else EVA_TARGET_RANGE * attack_range_multiplier
-	var special_interval: float = abilities.get_cooldown() / abilities.cooldown_rate()
-	if uses_berserk():
-		special_interval = abilities.eva.BERSERK_RECOVERY
-	pause_menu.call("show_stats", int(run_seconds), count, bosses_defeated, {
-		"dps": "%.1f" % (run_damage / maxf(run_seconds, 0.001)) if run_seconds > 0.0 else "0",
-		"damage_dealt": str(roundi(run_damage)),
-		"build_summary": build_summary(true),
-		"damage_taken": str(roundi(player.damage_taken)),
-		"healing": str(roundi(player.healing_received)),
-		"kills": str(run_kills),
-		"trials": str(run_trials),
-		"potions": str(potions_used),
-		"level": str(player_level),
-		"crit_damage": "%d%%" % roundi(crit_damage * 100.0),
-		"crit_chance": "%d%%" % roundi(minf(crit_chance + form_crit, CombatStats.MAX_CRIT_CHANCE) * 100.0),
-		"dodge": "%d%%" % roundi(player.dodge_chance * 100.0),
-		"health": "%d / %d" % [ceili(player.health), roundi(player.max_health)],
-		"speed": "%d%%" % roundi(100.0 * player.move_speed * player.event_move_multiplier * player.vow_move_multiplier * form_speed / base_move_speed),
-		"attack_interval": "%d%%" % roundi(100.0 * base_spell_interval() / spell_timer.wait_time),
-		"reach": "%d%%" % roundi(100.0 * reach / base_attack_range),
-		"power": "%d%%" % roundi(spell_damage(automatic_damage_scale()) / BASE_DAMAGE * 100.0),
-		"ultimate": "%.1f с" % special_interval,
-		"armor": "%d%%" % roundi((1.0 - player.incoming_damage_multiplier * player.event_guard_multiplier * player.vow_guard_multiplier) * 100.0),
-	})
-
-
-func build_summary(detailed := false) -> String:
-	var parts := PackedStringArray()
-	if RunTraits.ORIGINS.has(run_traits.origin):
-		parts.append(RunTraits.ORIGINS[run_traits.origin].name)
-	for id: String in [evolutions.vow, evolutions.weapon]:
-		if not id.is_empty():
-			parts.append(RunEvolutions.DATA[id][0])
-	for id in discoveries.curses:
-		parts.append(RunDiscoveries.CURSES[id][0])
-	for id in discoveries.legacies:
-		parts.append(RunDiscoveries.LEGACIES[id][0])
-	for id in discoveries.synergies:
-		parts.append(RunDiscoveries.SYNERGIES[id][0])
-	for id: String in run_traits.sigils:
-		parts.append(RunTraits.SIGILS[id].name)
-	if detailed:
-		parts.insert(0, "Персонаж · %s" % abilities.profile.get("name", ""))
-		for id in discoveries.deals:
-			var deal: Array = RunDiscoveries.DEALS[id]
-			parts.append("%s · %s" % [deal[0], deal[1]])
-		var upgrade_names := {"damage": "Урон", "cooldown": "Темп основных атак", "range": "Дальность",
-			"ultimate": "Особая способность", "crit_chance": "Шанс крита", "crit_damage": "Урон крита",
-			"auto_heal": "Живительный поток", "multi_shot": "Раздвоение чар", "dodge": "Шаг сквозь тень"}
-		for item in RunTraits.COMMON:
-			upgrade_names[item[0]] = item[1]
-		for id in run_traits.purchases:
-			if upgrade_names.has(id):
-				parts.append("%s · ×%d" % [upgrade_names[id], run_traits.rank(id)])
-		if not event_runtime.plan.is_empty():
-			var info: Array = ArenaEventDirector.EVENTS[event_runtime.plan.kind]
-			parts.append("Временно · %s" % info[0])
-	return "\n".join(parts) if not parts.is_empty() else "Обет ещё не выбран"
+	hud.refresh_potion_hud()
 
 
 func bank_run_essence() -> Error:
@@ -869,7 +676,6 @@ func drop_experience_orb(at: Vector2, amount: int, grants_experience: bool = tru
 	add_child(orb)
 
 
-
 func _on_experience_collected(amount: int) -> void:
 	if "knowledge_hunger" in discoveries.curses:
 		amount += maxi(1, floori(amount * 0.50))
@@ -898,32 +704,7 @@ func _on_experience_collected(amount: int) -> void:
 	add_experience(amount + collect_vow_orb())
 
 
-func update_health_ui(current_health: float, maximum_health: float) -> void:
-	if health_bar == null or maximum_health <= 0.0:
-		return
-	health_bar.max_value = maximum_health
-	health_bar.value = current_health
-	health_values.text = "%d / %d HP" % [ceili(maxf(current_health, 0.0)), ceili(maximum_health)]
-	var ratio := clampf(current_health / maximum_health, 0.0, 1.0)
-	var orange := Color("#F2A254")
-	var color := orange.lerp(Color("#50D59E"), (ratio - 0.5) * 2.0) if ratio >= 0.5 else Color("#E74763").lerp(orange, ratio * 2.0)
-	if color == health_target_color:
-		return
-	if health_color_tween != null:
-		health_color_tween.kill()
-	if health_target_color == Color.TRANSPARENT or current_health <= 0.0:
-		health_fill.bg_color = color
-		health_fill.border_color = color.lightened(0.42)
-	else:
-		health_color_tween = create_tween()
-		health_color_tween.tween_property(health_fill, "bg_color", color, 0.23)
-	health_target_color = color
-
-
 func on_player_damage_received(amount: float) -> void:
-	if health_impact_tween != null:
-		health_impact_tween.kill()
-	shift_health_bar(0.0)
 	if "final_line" in discoveries.synergies and player.health > 0.0 and player.health <= player.max_health * 0.30 and not run_traits.active("unyielding_lock"):
 		run_traits.arm("unyielding", 2.0)
 		run_traits.arm("unyielding_lock", 16.0)
@@ -941,19 +722,7 @@ func on_player_damage_received(amount: float) -> void:
 		run_traits.arm("unyielding", 3.0)
 		run_traits.arm("unyielding_lock", 16.0)
 		player.vow_guard_multiplier = 0.78
-	var strength := GameSettings.hit_effect_strength()
-	if strength <= 0.0:
-		return
-	var amplitude := lerpf(3.0, 6.0, clampf(amount / (player.max_health * 0.30), 0.0, 1.0)) * strength
-	health_impact_tween = create_tween()
-	health_impact_tween.tween_method(func(phase: float) -> void:
-		shift_health_bar(sin(phase * TAU * 2.0) * pow(1.0 - phase, 1.5) * amplitude), 0.0, 1.0, 0.21)
-	health_impact_tween.tween_callback(shift_health_bar.bind(0.0))
-
-
-func shift_health_bar(amount: float) -> void:
-	health_bar.offset_left = amount
-	health_bar.offset_right = amount
+	hud.play_health_impact(amount)
 
 
 func _on_player_died() -> void:
@@ -966,11 +735,11 @@ func _on_player_died() -> void:
 	(player.get_node("Camera2D") as Camera2D).offset = Vector2.ZERO
 	objective_timer.stop()
 	quest_deadline.stop()
-	event_label.text = "Персонаж погиб!"
-	event_modifier_label.hide()
-	wall_alert.hide()
-	quest_countdown.hide()
-	quest_mage_guide.track([])
+	hud.event_label.text = "Персонаж погиб!"
+	hud.event_modifier_label.hide()
+	hud.wall_alert.hide()
+	hud.quest_countdown.hide()
+	hud.quest_mage_guide.track([])
 
 	if spawn_timer != null:
 		spawn_timer.stop()
@@ -997,8 +766,8 @@ func _on_player_died() -> void:
 
 	clear_storm_strikes()
 	choice_overlay.hide()
-	update_objective_hud()
-	update_ability_hud(0.0)
+	hud.update_objective_hud()
+	hud.update_ability_hud(0.0)
 	get_tree().paused = true
 
 
@@ -1049,7 +818,7 @@ func create_timers() -> void:
 	notification_timer = Timer.new()
 	notification_timer.one_shot = true
 	notification_timer.wait_time = 4.0
-	notification_timer.timeout.connect(hide_quest_notification)
+	notification_timer.timeout.connect(hud.hide_quest_notification)
 	add_child(notification_timer)
 
 	magic_stone_timer = Timer.new()
@@ -1772,8 +1541,8 @@ func show_classic_ultimate() -> void:
 	classic_cut_in.kind = abilities.kind
 	classic_cut_in.flashes_enabled = GameSettings.values["screen_flashes"]
 	classic_cut_in.finished.connect(abilities.release_classic_ultimate, CONNECT_ONE_SHOT)
-	hud_canvas.add_child(classic_cut_in)
-	hud_canvas.move_child(classic_cut_in, 0)
+	hud.hud_canvas.add_child(classic_cut_in)
+	hud.hud_canvas.move_child(classic_cut_in, 0)
 	classic_cut_in.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
@@ -1795,8 +1564,8 @@ func show_experimental_ultimate() -> void:
 	experimental_cut_in.kind = abilities.kind
 	experimental_cut_in.flashes_enabled = GameSettings.values["screen_flashes"]
 	experimental_cut_in.finished.connect(abilities.release_experimental_ultimate, CONNECT_ONE_SHOT)
-	hud_canvas.add_child(experimental_cut_in)
-	hud_canvas.move_child(experimental_cut_in, 0)
+	hud.hud_canvas.add_child(experimental_cut_in)
+	hud.hud_canvas.move_child(experimental_cut_in, 0)
 	experimental_cut_in.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
@@ -1817,8 +1586,8 @@ func cast_gojo_purple() -> void:
 	gojo_cut_in.name = "GojoDomainCutIn"
 	gojo_cut_in.flashes_enabled = GameSettings.values["screen_flashes"]
 	gojo_cut_in.finished.connect(release_gojo_purple, CONNECT_ONE_SHOT)
-	hud_canvas.add_child(gojo_cut_in)
-	hud_canvas.move_child(gojo_cut_in, 0)
+	hud.hud_canvas.add_child(gojo_cut_in)
+	hud.hud_canvas.move_child(gojo_cut_in, 0)
 	gojo_cut_in.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
@@ -2192,7 +1961,7 @@ func find_nearest_enemy(max_distance: float = SPELL_RANGE, aim: Vector2 = Vector
 func add_experience(amount: int) -> void:
 	current_experience += amount
 
-	update_experience_ui()
+	hud.update_experience_ui()
 	check_level_up()
 
 
@@ -2207,744 +1976,11 @@ func check_level_up() -> void:
 
 	experience_to_next_level = 5 * player_level
 
-	update_experience_ui()
+	hud.update_experience_ui()
 	if player_level == 2 and run_traits.origin.is_empty():
-		show_origin_choices()
+		rewards.show_origin_choices()
 	else:
-		show_upgrade_cards()
-
-
-func update_experience_ui() -> void:
-	level_label.text = "Уровень: " + str(player_level)
-
-	experience_bar.max_value = experience_to_next_level
-	experience_bar.value = current_experience
-
-
-# --------------------------------------------------
-# КАРТОЧКИ УЛУЧШЕНИЙ
-# --------------------------------------------------
-
-func show_origin_choices() -> void:
-	open_choice("Первый обет", "Выбери стиль боя до конца забега.")
-	for id in run_traits.draft(RunTraits.ORIGINS.keys(), 3):
-		var origin: Dictionary = RunTraits.ORIGINS[id]
-		add_choice_card({"id": id, "name": origin.name, "description": "%s\n\n%s" % [origin.effect, origin.direction], "icon_key": origin.icon}, choose_origin.bind(id), origin.color)
-	reward_grid.get_child(0).grab_focus()
-
-
-func choose_origin(id: String) -> void:
-	if not RunTraits.ORIGINS.has(id) or not run_traits.origin.is_empty():
-		return
-	run_traits.origin = id
-	match id:
-		"glass":
-			damage_multiplier *= 1.22
-			var ratio: float = player.health / player.max_health
-			player.max_health -= 12.0
-			player.health = maxf(1.0, player.max_health * ratio)
-			update_health_ui(player.health, player.max_health)
-		"swift":
-			cooldown_multiplier *= 0.85
-			damage_multiplier *= 0.92
-		"mystic":
-			abilities.shorten_cooldown(0.80)
-			player.incoming_damage_multiplier *= 1.06
-		"warden":
-			player.incoming_damage_multiplier *= 0.85
-			player.move_speed *= 0.94
-		"hunter":
-			attack_range_multiplier *= 1.22
-			cooldown_multiplier *= 1.05
-		"harvester":
-			damage_multiplier *= 0.92
-	update_spell_interval()
-	update_attack_range_hud()
-	update_build_hud()
-	finish_upgrade_choice()
-
-
-func show_upgrade_cards() -> void:
-	open_choice("Повышение уровня", "Уровень %d · Выбери одно улучшение" % player_level)
-
-	var sweeping := has_sweep_attack()
-	var weapon: String = {
-		Characters.Kind.ARCANIST: "огненных шаров",
-		Characters.Kind.ICE: "ледяных осколков",
-		Characters.Kind.THUNDER: "ударов молнии",
-		Characters.Kind.RUNES: "боевых рун",
-		Characters.Kind.NAZUNA: "вампирских взмахов",
-		Characters.Kind.REM: "ударов булавы",
-		Characters.Kind.GOJO: "синих и красных сфер",
-		Characters.Kind.EVA: "копья Лонгиния",
-		Characters.Kind.RAM: "ветряных лезвий",
-		Characters.Kind.FRIEREN: "Зольтраака",
-		Characters.Kind.MARIN: "магических игл",
-		Characters.Kind.JINWOO: "взмахов клинка",
-		Characters.Kind.CAPRI: "цифровых импульсов",
-	}.get(abilities.kind, "атак")
-	var speed_description := "Интервал между основными атаками −%d%%"
-	if abilities.eva != null:
-		speed_description += ". Ева быстрее замахивается копьём."
-	elif abilities.kind == Characters.Kind.REM:
-		speed_description += ". Рем быстрее вращает булаву."
-	var upgrades := [
-		{"id": "damage", "name": "Сила %s" % weapon, "description": "Урон %s +%%d%%%%" % weapon},
-		{"id": "cooldown", "name": "Скорость применения", "description": speed_description},
-		{
-			"id": "range",
-			"name": "Широкое копьё" if abilities.eva != null else ("Длинный взмах" if sweeping else "Дальнобойные чары"),
-			"description": "Ширина копья и радиус поиска цели +%d%%" if abilities.eva != null else ("Дальность взмаха +%d%%" if sweeping else "Дальность основных атак +%d%%"),
-		},
-	]
-	if abilities.kind == Characters.Kind.REM:
-		upgrades.append({"id": "flail_size", "name": "Тяжёлое звено", "description": "Размер булавы и её область контакта +%d%%"})
-	elif abilities.kind == Characters.Kind.NAZUNA:
-		upgrades.append({"id": "splash_power", "name": "Алый след", "description": "Урон взмаха по второстепенным целям +%d%%"})
-	elif abilities.kind == Characters.Kind.FRIEREN:
-		upgrades.append({"id": "beam_width", "name": "Широкий Зольтраак", "description": "Ширина луча Зольтраака +%d%%"})
-	elif abilities.kind == Characters.Kind.MARIN:
-		upgrades.append({"id": "marin_burst", "name": "Свободный крой", "description": "Радиус разрыва стежков +%d%%"})
-	elif jinwoo_combat != null:
-		upgrades.append({"id": "jinwoo_venom", "name": "Ядовитый клык", "description": "Урон яда за тик +%d%%"})
-	elif abilities.kind == Characters.Kind.CAPRI:
-		upgrades.append({"id": "capri_trace", "name": "Длинная трасса", "description": "Метка Капри держится на %d%% дольше."})
-	else:
-		var specialty: Array = HeroRewards.LEVEL[abilities.kind]
-		if signature_bonus_limit(specialty[0]) > 0:
-			upgrades.append({"id": specialty[0], "name": specialty[1], "description": specialty[2]})
-	if jinwoo_combat != null and current_attack_range(false, false) >= JinwooCombat.MAX_BLADE_REACH:
-		upgrades = upgrades.filter(func(upgrade: Dictionary) -> bool: return upgrade["id"] != "range")
-	if crit_chance < CombatStats.MAX_CRIT_CHANCE - 0.0001:
-		upgrades.append({"id": "crit_chance", "name": "Точное попадание", "description": "Шанс критического удара: %d%% → %d%%."})
-	if crit_damage < CombatStats.MAX_CRIT_DAMAGE - 0.0001:
-		upgrades.append({"id": "crit_damage", "name": "Разящий удар", "description": "Урон крита: %d%% → %d%% от обычного."})
-	if cooldown_multiplier <= MIN_AUTOATTACK_COOLDOWN_SCALE:
-		upgrades = upgrades.filter(func(upgrade: Dictionary) -> bool: return upgrade["id"] != "cooldown")
-	if ultimate_upgrades < MAX_ULTIMATE_UPGRADES and can_upgrade_ultimate():
-		var bonus_description := "Перезарядка особой способности −%d%%"
-		if uses_berserk():
-			bonus_description = "Длительность берсерка +%d%% (макс. 8 с)"
-		upgrades.append({
-			"id": "ultimate",
-			"name": str(abilities.profile.get("ability", "Особая способность")),
-			"description": bonus_description,
-		})
-	var signature_ids := ["flail_size", "splash_power", "beam_width", "marin_burst", "jinwoo_venom", "capri_trace"]
-	if HeroRewards.LEVEL.has(abilities.kind):
-		signature_ids.append(HeroRewards.LEVEL[abilities.kind][0])
-	for entry in upgrades:
-		entry["signature"] = entry.id in signature_ids
-	for option in RunTraits.COMMON:
-		if player_level < int(option[4]) or run_traits.rank(option[0]) >= int(option[5]):
-			continue
-		if option[0] == "projectile_speed" and (not uses_projectile_speed() or projectile_speed_multiplier > 1.80 / 1.08):
-			continue
-		upgrades.append({"id": option[0], "name": option[1], "description": option[2], "icon_key": option[3], "fixed": true})
-	upgrades.append_array(run_traits.available_perks(player_level, run_trials))
-	for card: Dictionary in upgrades:
-		if card.id == "long_strike":
-			card.description = long_strike_description()
-		elif card.id == "experience":
-			var rank := run_traits.rank("experience")
-			card.description = "Доп. опыт с каждой пятой сферы: +%d → +%d ед." % [rank, rank + 1]
-	var special := {}
-	if not player.revive_spent and not player.revive_available and player_level >= 6 and randf() < 0.025:
-		special = {"id": "second_chance", "name": "Второй шанс", "description": "Один раз за забег переживи смертельный удар. Восстановит 40% HP и даст 1,6 сек. защиты."}
-	elif run_traits.rank("recovery") < 4 and player.health / player.max_health <= 0.40 and randf() < 0.38:
-		special = {"id": "recovery", "name": "Запас жизни", "description": "Максимум здоровья +12 HP. Сразу восстанавливает 30 HP."}
-	elif player_level >= 8 and randf() < 0.18:
-		var bargains: Array[Dictionary] = []
-		if not keeper_bargain:
-			bargains.append({"id": "keeper_bargain", "name": "Осколки жизни", "description": "Ниже 50% HP каждая восьмая сфера лечит 4 HP. Урон атак −5%.", "icon_fallback": 5})
-		if not precision_bargain:
-			var penalty := "дальность основных атак" if abilities.eva == null else "ширина копья и радиус поиска цели"
-			bargains.append({"id": "precision_bargain", "name": "Тесный круг", "description": "Урон атак +14%%, %s −10%%." % penalty, "icon_fallback": 0})
-		if not bargains.is_empty():
-			special = bargains.pick_random()
-	var spell_offers := evolutions.spell_offers(abilities.kind, run_traits.purchases)
-	var normal_slots := 3 - spell_offers.size() - int(not special.is_empty())
-	var candidates: Array[Dictionary] = []
-	for upgrade: Dictionary in upgrades:
-		var rarity := roll_upgrade_rarity(randi_range(1, 100))
-		var fixed: bool = upgrade.get("fixed", false)
-		var bonus := 0 if fixed else level_bonus(upgrade.id, rarity["bonus"])
-		if not fixed and bonus <= 0:
-			continue
-		var card := upgrade.duplicate()
-		card["description"] = upgrade.description if fixed else describe_level_upgrade(upgrade, bonus)
-		card["rarity"] = ("Редкое" if card.get("perk", false) else "Обычное") if fixed else rarity["name"]
-		card["accent"] = (RunTraits.ORIGINS[run_traits.origin].color if card.get("perk", false) else Color("#B899E6")) if fixed else rarity["color"]
-		card["bonus"] = bonus
-		candidates.append(card)
-	var drafted := 0
-	for card: Dictionary in run_traits.draft_upgrades(candidates, normal_slots, player_level):
-		drafted += 1
-		add_choice_card(card, choose_upgrade.bind(card.id, card.bonus), card.accent)
-	for id in spell_offers:
-		add_choice_card(RunEvolutions.card(id, "Эволюция чар"), choose_upgrade.bind(id, 0), Color("#9BD4FF"))
-	if drafted == 0 and special.is_empty() and spell_offers.is_empty():
-		special = {"id": "recovery_only", "name": "Передышка", "description": "Восстанавливает 24 HP.", "icon_key": "regeneration"}
-	if not special.is_empty():
-		var legendary: bool = special["id"] == "second_chance"
-		if not special.has("rarity"):
-			special["rarity"] = "Легендарное" if legendary else "Редкое"
-		add_choice_card(special, choose_upgrade.bind(special["id"], 0), Color("#FFC876") if legendary else Color("#79CFFF"))
-	reward_grid.get_child(0).grab_focus()
-
-
-func uses_projectile_speed() -> bool:
-	return abilities.kind in [Characters.Kind.ARCANIST, Characters.Kind.ICE, Characters.Kind.RUNES,
-		Characters.Kind.GOJO, Characters.Kind.EVA, Characters.Kind.RAM, Characters.Kind.MARIN, Characters.Kind.CAPRI]
-
-
-func signature_bonus_limit(id: String) -> int:
-	var bounds: Array = {
-		"cinder_radius": [cinder_radius_scale, 2.0],
-		"ice_hold": [ice_duration_scale, 1.90],
-		"thunder_radius": [projectile_speed_multiplier, 1.80],
-		"wind_speed": [projectile_speed_multiplier, 1.80],
-		"rune_power": [rune_damage_scale, 1.65],
-		"red_reach": [red_radius_scale, 1.90],
-		"pierce_power": [spear_followthrough, 1.45],
-	}.get(id, [])
-	if bounds.is_empty():
-		return 100
-	return maxi(0, floori((float(bounds[1]) / float(bounds[0]) - 1.0) * 100.0 + 0.00001))
-
-
-func level_bonus(id: String, rolled: int) -> int:
-	var current := 1.0
-	var maximum := 2.0
-	match id:
-		"crit_chance":
-			return mini(ceili(rolled * 0.19), floori((CombatStats.MAX_CRIT_CHANCE - crit_chance) * 100.0 + 0.0001))
-		"crit_damage":
-			return mini(roundi(rolled * 0.78), floori((CombatStats.MAX_CRIT_DAMAGE - crit_damage) * 100.0 + 0.0001))
-		"cooldown":
-			return mini(roundi(rolled * 0.57), floori((1.0 - MIN_AUTOATTACK_COOLDOWN_SCALE / cooldown_multiplier) * 100.0 + 0.0001))
-		"ultimate":
-			if uses_berserk():
-				return mini(roundi(rolled * 0.60), floori((abilities.eva.MAX_BERSERK_DURATION / abilities.eva.berserk_duration - 1.0) * 100.0 + 0.0001))
-			return mini(roundi(rolled * 0.65), floori((1.0 - abilities.minimum_cooldown() / abilities.get_cooldown()) * 100.0 + 0.0001))
-		"damage":
-			current = damage_multiplier
-			maximum = 4.25
-		"range":
-			current = attack_range_multiplier
-			maximum = 2.10
-			if jinwoo_combat != null:
-				maximum = minf(maximum, current * JinwooCombat.MAX_BLADE_REACH / current_attack_range(false, false))
-		"beam_width":
-			current = beam_width_multiplier
-		"marin_burst":
-			current = marin_threadwork.burst_scale
-		"jinwoo_venom":
-			current = jinwoo_combat.venom_scale
-		"capri_trace":
-			current = capri_trace_scale
-		"splash_power":
-			current = nazuna_splash_power
-		"flail_size":
-			current = abilities.rem_flail_radius / CharacterAbility.REM_FLAIL_RADIUS
-			maximum = minf(2.0, current_attack_range(false, false) * 0.45 / CharacterAbility.REM_FLAIL_RADIUS)
-		_:
-			return mini(roundi(rolled * 0.84), signature_bonus_limit(id))
-	var diminishing := 1.0 - 0.72 * smoothstep(1.35, maximum, current)
-	return mini(roundi(rolled * diminishing), floori((maximum / current - 1.0) * 100.0 + 0.0001))
-
-
-func describe_level_upgrade(upgrade: Dictionary, bonus: int) -> String:
-	var pattern: String = upgrade["description"]
-	match upgrade["id"]:
-		"crit_chance":
-			return pattern % [roundi(crit_chance * 100.0), roundi(crit_chance * 100.0) + bonus]
-		"crit_damage":
-			return pattern % [roundi(crit_damage * 100.0), roundi(crit_damage * 100.0) + bonus]
-	return pattern % bonus
-
-
-func roll_upgrade_rarity(roll: int) -> Dictionary:
-	var thresholds := Mastery.rarity_thresholds(int(mastery_ranks.get("luck", 0)))
-	if roll <= thresholds.x:
-		return {"name": "Обычное", "bonus": randi_range(6, 8), "color": Color("#BA98D4")}
-	if roll <= thresholds.y:
-		return {"name": "Редкое", "bonus": randi_range(9, 12), "color": Color("#79CFFF")}
-	if roll <= thresholds.z:
-		return {"name": "Эпическое", "bonus": randi_range(13, 17), "color": Color("#D08AF4")}
-	return {"name": "Легендарное", "bonus": randi_range(18, 24), "color": Color("#FFC876")}
-
-
-func open_choice(title: String, description: String) -> void:
-	reward_committed = false
-	choice_category = title
-	for child in card_container.get_children():
-		card_container.remove_child(child)
-		child.queue_free()
-
-	var heading := Label.new()
-	heading.text = title.to_upper()
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", Color("#F0E7FF"))
-	heading.add_theme_font_override("font", SealFrame.TITLE_FONT)
-	heading.add_theme_font_size_override("font_size", 34)
-	card_container.add_child(heading)
-	SealFrame.ornament(card_container)
-
-	var subtitle := Label.new()
-	subtitle.text = description
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_color_override("font_color", Color("#B9B8D1"))
-	card_container.add_child(subtitle)
-
-	reward_grid = HFlowContainer.new()
-	reward_grid.alignment = FlowContainer.ALIGNMENT_CENTER
-	reward_grid.add_theme_constant_override("h_separation", 24)
-	reward_grid.add_theme_constant_override("v_separation", 26)
-	card_container.add_child(reward_grid)
-	reward_hint_label = Label.new()
-	reward_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reward_hint_label.add_theme_font_size_override("font_size", 14)
-	reward_hint_label.add_theme_color_override("font_color", Color("#E2CBF5"))
-	card_container.add_child(reward_hint_label)
-	fit_reward_grid()
-
-	get_tree().paused = true
-	choice_overlay.show()
-
-
-func fit_reward_grid() -> void:
-	if not is_instance_valid(reward_grid):
-		return
-	var available := get_viewport_rect().size.x
-	var space := maxf(145.0, available - 96.0)
-	var gap := 24.0
-	update_reward_hint()
-	var columns := clampi(floori((space + gap) / (214.0 + gap)), 1, 3)
-	columns = mini(columns, maxi(1, reward_grid.get_child_count()))
-	var width := clampf(floorf((space - gap * (columns - 1)) / columns), 145.0, 245.0)
-	reward_grid.custom_minimum_size.x = width * columns + (columns - 1) * gap
-	for button in reward_grid.get_children():
-		button.custom_minimum_size.x = width
-
-
-func update_reward_hint() -> void:
-	if is_instance_valid(reward_hint_label) and is_instance_valid(reward_grid):
-		reward_hint_label.text = GameSettings.reward_hint(clampi(reward_grid.get_child_count(), 1, 3))
-		for card in reward_grid.get_children():
-			var key := card.get_node_or_null("CardShortcut") as Label
-			if key != null:
-				key.visible = GameSettings.active_pad < 0
-
-
-func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> void:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(245, 280)
-	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	button.accessibility_name = choice["name"]
-	button.accessibility_description = choice["description"]
-	button.set_meta(&"audio_cue", &"")
-	button.pressed.connect(func() -> void:
-		if reward_committed or not choice_overlay.visible:
-			return
-		reward_committed = true
-		ArcaneAudio.play_ui(&"ui_confirm", 3)
-		selected_cards[choice_category] = int(selected_cards.get(choice_category, 0)) + 1
-		action.call()
-	)
-	reward_grid.add_child(button)
-	var shortcut := Label.new()
-	shortcut.name = "CardShortcut"
-	shortcut.text = str(button.get_index() + 1)
-	shortcut.position = Vector2(15, 11)
-	shortcut.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shortcut.add_theme_color_override("font_color", accent)
-	button.add_child(shortcut)
-	SealFrame.dress_reward(button, accent, choice.get("rarity", "") == "Легендарное")
-
-	var text_column := VBoxContainer.new()
-	text_column.alignment = BoxContainer.ALIGNMENT_BEGIN
-	text_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_column.add_theme_constant_override("separation", 5)
-	button.add_child(text_column)
-	text_column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 19)
-	text_column.offset_top = 29
-	text_column.offset_bottom = -24
-
-	var icon := TextureRect.new()
-	icon.name = "ChoiceIcon"
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.texture = EventArt.icon(19) if choice.id == "trial_dodge" else BuildArt.icon(choice.id)
-	if icon.texture == null:
-		icon.texture = SealIcons.reward(choice.get("icon_key", choice.get("id", "")), choice.get("icon_fallback", 12))
-	else:
-		var art_material := ShaderMaterial.new()
-		art_material.shader = BUILD_ICON_ALPHA
-		icon.material = art_material
-	icon.custom_minimum_size = Vector2(66, 66)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_column.add_child(icon)
-
-	var name_label := Label.new()
-	name_label.text = choice["name"]
-	name_label.custom_minimum_size.y = 52
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_label.add_theme_font_override("font", SealFrame.TITLE_FONT)
-	name_label.add_theme_font_size_override("font_size", 20)
-	name_label.add_theme_color_override("font_color", Color("#F0E7FF"))
-	text_column.add_child(name_label)
-
-	SealFrame.ornament(text_column)
-	if choice.has("rarity"):
-		var badge := PanelContainer.new()
-		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var badge_style := StyleBoxFlat.new()
-		badge_style.bg_color = Color(accent.darkened(0.55), 0.46)
-		badge_style.set_border_width_all(1)
-		badge_style.border_color = Color(accent, 0.48)
-		badge_style.content_margin_left = 12
-		badge_style.content_margin_right = 12
-		badge.add_theme_stylebox_override("panel", badge_style)
-		text_column.add_child(badge)
-		var rarity := Label.new()
-		rarity.text = choice["rarity"]
-		rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rarity.add_theme_font_size_override("font_size", 14)
-		rarity.add_theme_color_override("font_color", accent.lightened(0.26))
-		badge.add_child(rarity)
-
-	if run_traits.belongs(choice.id) and RunTraits.ORIGINS.has(run_traits.origin):
-		var affinity := Label.new()
-		affinity.name = "OriginSynergy"
-		affinity.text = "Синергия обета"
-		affinity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		affinity.add_theme_font_size_override("font_size", 14)
-		var vow_color: Color = RunTraits.ORIGINS[run_traits.origin].color
-		affinity.add_theme_color_override("font_color", vow_color)
-		text_column.add_child(affinity)
-
-	var detail := Label.new()
-	detail.text = choice["description"]
-	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_theme_font_size_override("font_size", 15)
-	detail.add_theme_color_override("font_color", Color("#D4C7E2"))
-	text_column.add_child(detail)
-
-	var fit_content := func() -> void:
-		button.custom_minimum_size.y = maxf(280.0, text_column.get_combined_minimum_size().y + 60.0)
-	text_column.minimum_size_changed.connect(fit_content)
-	fit_content.call()
-	fit_reward_grid()
-
-
-func pick_card(index: int) -> void:
-	if not choice_overlay.visible or not is_instance_valid(reward_grid) or index < 0 or index >= reward_grid.get_child_count():
-		return
-	var button := reward_grid.get_child(index) as Button
-	if not button.disabled:
-		button.pressed.emit()
-
-
-func close_choice() -> void:
-	choice_overlay.hide()
-	get_tree().paused = false
-
-
-func choose_upgrade(upgrade_id: String, percent: int) -> void:
-	if RunEvolutions.DATA.has(upgrade_id):
-		if upgrade_id not in evolutions.spell_offers(abilities.kind, run_traits.purchases):
-			return
-		evolutions.weapon = upgrade_id
-		record_build_discovery(upgrade_id)
-		update_build_hud()
-		show_combat_feedback(RunEvolutions.DATA[upgrade_id][0])
-		finish_upgrade_choice()
-		return
-	if run_traits.is_perk(upgrade_id) and not run_traits.available_perks(player_level, run_trials).any(
-			func(option: Dictionary) -> bool: return option.id == upgrade_id):
-		return
-	run_traits.learn(upgrade_id)
-	var bonus := percent / 100.0
-	match upgrade_id:
-		"crit_chance":
-			crit_chance = minf(crit_chance + bonus, CombatStats.MAX_CRIT_CHANCE)
-		"crit_damage":
-			crit_damage = minf(crit_damage + bonus, CombatStats.MAX_CRIT_DAMAGE)
-		"damage":
-			damage_multiplier *= 1.0 + bonus
-
-		"cooldown":
-			cooldown_multiplier = maxf(MIN_AUTOATTACK_COOLDOWN_SCALE, cooldown_multiplier * (1.0 - bonus))
-			update_spell_interval()
-
-		"ultimate":
-			if ultimate_upgrades < MAX_ULTIMATE_UPGRADES:
-				ultimate_upgrades += 1
-				upgrade_ultimate(bonus)
-		"cinder_radius":
-			cinder_radius_scale *= 1.0 + bonus
-		"ice_hold":
-			ice_duration_scale *= 1.0 + bonus
-		"rune_power":
-			rune_damage_scale *= 1.0 + bonus
-		"red_reach":
-			red_radius_scale *= 1.0 + bonus
-		"pierce_power":
-			spear_followthrough *= 1.0 + bonus
-		"thunder_radius", "wind_speed":
-			projectile_speed_multiplier *= 1.0 + bonus
-
-		"range":
-			attack_range_multiplier *= 1.0 + bonus
-			update_attack_range_hud()
-		"beam_width":
-			beam_width_multiplier *= 1.0 + bonus
-		"marin_burst":
-			if marin_threadwork != null:
-				marin_threadwork.burst_scale *= 1.0 + bonus
-		"jinwoo_venom":
-			if jinwoo_combat != null:
-				jinwoo_combat.venom_scale *= 1.0 + bonus
-		"capri_trace":
-			capri_trace_scale *= 1.0 + bonus
-		"recovery":
-			player.max_health += 12.0
-			player.restore_health(30.0)
-		"recovery_only":
-			player.restore_health(24.0)
-		"second_chance":
-			player.revive_available = true
-			show_combat_feedback("Второй шанс · готов к срабатыванию")
-		"keeper_bargain":
-			keeper_bargain = true
-			damage_multiplier *= 0.95
-		"precision_bargain":
-			precision_bargain = true
-			damage_multiplier *= 1.14
-			attack_range_multiplier *= 0.90
-			update_attack_range_hud()
-		"flail_size":
-			abilities.rem_flail_radius = minf(abilities.rem_flail_radius * (1.0 + bonus), current_attack_range(false, false) * 0.45)
-		"splash_power":
-			nazuna_splash_power *= 1.0 + bonus
-		"vitality":
-			player.max_health += 8.0
-			update_health_ui(player.health, player.max_health)
-		"vow_guard":
-			player.incoming_damage_multiplier *= 0.97
-		"magnet":
-			for orb in get_tree().get_nodes_in_group("experience_orbs"):
-				orb.magnet_radius += 24.0
-		"projectile_speed":
-			projectile_speed_multiplier = minf(1.80, projectile_speed_multiplier * 1.08)
-		"lethal_focus":
-			damage_multiplier *= 1.14
-			var limit: float = player.max_health * 0.93
-			player.health *= 0.93
-			player.max_health = limit
-			update_health_ui(player.health, limit)
-		"arcane_expansion":
-			apply_vow_area_upgrade()
-
-	update_build_hud()
-	finish_upgrade_choice()
-
-
-func uses_berserk() -> bool:
-	return abilities.eva != null and abilities.eva.variant == Characters.EvaVariant.UNIT_01
-
-
-func can_upgrade_ultimate() -> bool:
-	if uses_berserk():
-		return abilities.eva.berserk_duration < abilities.eva.MAX_BERSERK_DURATION
-	return abilities.get_cooldown() > abilities.minimum_cooldown()
-
-
-func upgrade_ultimate(bonus: float) -> void:
-	if uses_berserk():
-		abilities.eva.extend_berserk(1.0 + bonus)
-	else:
-		abilities.shorten_cooldown(1.0 - bonus)
-	update_ability_hud(0.0)
-
-
-# --------------------------------------------------
-# НАГРАДЫ ЗА ИСПЫТАНИЯ
-# --------------------------------------------------
-
-func show_quest_reward_cards() -> bool:
-	var available_rewards: Array[Dictionary] = []
-	if run_traits.rank("trial_dodge") < TRIAL_DODGE_RANK_LIMIT and player.dodge_chance < CombatStats.MAX_DODGE_CHANCE - 0.0001:
-		available_rewards.append({"id": "trial_dodge", "name": "След миража", "description":
-			"Шанс уклонения от входящего урона: %d%% → %d%%." % [
-				roundi(player.dodge_chance * 100.0),
-				roundi(minf(player.dodge_chance + TRIAL_DODGE_BONUS, CombatStats.MAX_DODGE_CHANCE) * 100.0),
-			]})
-
-	if abilities.kind == Characters.Kind.RUNES:
-		for option in HeroRewards.RUNE_TRIALS:
-			var rank := rune_spiral_rank if option[0] == "rune_spiral" else rune_echo_rank
-			if rank < 2:
-				available_rewards.append({
-					"id": option[0], "name": option[1], "icon_key": option[2],
-					"description": "%s (%d/2)" % [option[3][rank], rank + 1],
-				})
-		if rune_count < MAX_RUNES:
-			available_rewards.append({
-				"id": "rune_ring",
-				"name": "Рунный венец",
-				"description": "+%d руны в каждом залпе (%d → %d, максимум: %d)." % [
-					RUNE_STEP, rune_count, rune_count + RUNE_STEP, MAX_RUNES,
-				],
-			})
-	elif has_sweep_attack():
-		var reach := current_attack_range(false, false)
-		if sweep_rank < MAX_SWEEP_RANK and (jinwoo_combat == null or reach < JinwooCombat.MAX_BLADE_REACH):
-			var next_reach := reach + SWEEP_REACH_STEP * attack_range_multiplier
-			if jinwoo_combat != null:
-				next_reach = minf(next_reach, JinwooCombat.MAX_BLADE_REACH)
-			available_rewards.append({
-				"id": "sweep_range",
-				"name": "Клык охотника" if jinwoo_combat != null else "Широкий взмах",
-				"description": "Дальность: %d → %d ед. (%d/%d)." % [
-					roundi(reach), roundi(next_reach), sweep_rank + 1, MAX_SWEEP_RANK,
-				],
-			})
-	elif projectile_count < MAX_PROJECTILES:
-		var unit := "ударов молнии" if abilities.kind == Characters.Kind.THUNDER else "снарядов"
-		unit = {
-			Characters.Kind.ARCANIST: "огненных шаров",
-			Characters.Kind.ICE: "ледяных осколков",
-			Characters.Kind.EVA: "копий Лонгиния",
-			Characters.Kind.GOJO: "сфер",
-			Characters.Kind.RAM: "ветряных лезвий",
-			Characters.Kind.FRIEREN: "лучей Зольтраака",
-			Characters.Kind.MARIN: "игл в веере",
-			Characters.Kind.CAPRI: "цифровых импульсов",
-		}.get(abilities.kind, unit)
-		available_rewards.append({
-			"id": "multi_shot",
-			"name": "Запас игл" if abilities.kind == Characters.Kind.MARIN else "Раздвоение чар",
-			"description": "Количество %s +1 (сейчас: %d, максимум: %d)" % [unit, projectile_count, MAX_PROJECTILES]
-		})
-
-	if auto_heal_percent + 0.0001 < AUTO_HEAL_MAX_PERCENT:
-		var next_heal_percent := (auto_heal_percent + AUTO_HEAL_STEP_PERCENT) * 100.0
-		available_rewards.append({
-			"id": "auto_heal",
-			"name": "Живительный поток",
-			"description": "Автоматически восстанавливает " + str(int(round(next_heal_percent))) + "% здоровья каждые " + str(int(AUTO_HEAL_INTERVAL)) + " сек."
-		})
-
-	if not mass_kill_unlocked:
-		available_rewards.append({
-			"id": "mass_kill",
-			"name": "Арканная вспышка",
-			"description": "Раз в %d сек. наносит %d + %d%% от макс. HP обычным врагам в радиусе %d. Ждёт цели." % [int(MASS_KILL_INTERVAL), int(ARCANE_FLASH_BASE_DAMAGE), roundi(ARCANE_FLASH_HEALTH_FRACTION * 100.0), int(ARCANE_FLASH_RADIUS)]
-		})
-
-	if available_rewards.is_empty() and hero_trial_perk:
-		notification_panel.show()
-		quest_label.text = "Все награды за испытания достигнуты"
-		quest_description_label.text = "Испытание засчитано."
-		notification_timer.start(4.0)
-		return false
-	if choice_overlay.visible:
-		pending_quest_reward = true
-		return true
-
-	open_choice("Награда за испытание", "Выбери одну награду. Некоторые можно усилить в следующих испытаниях.")
-	available_rewards.assign(run_traits.draft_upgrades(available_rewards, 3, player_level))
-	if not hero_trial_perk:
-		available_rewards.push_front(HeroRewards.card("hero_trial", HeroRewards.TRIAL[abilities.kind], HeroRewards.trial_icon(abilities.kind)))
-	for reward in available_rewards.slice(0, 3):
-		add_choice_card(reward, choose_quest_reward.bind(reward["id"]), Color("#B797E4"))
-	reward_grid.get_child(0).grab_focus()
-	return true
-
-
-func choose_quest_reward(reward_id: String) -> void:
-	if reward_id == "trial_dodge" and (run_traits.rank(reward_id) >= TRIAL_DODGE_RANK_LIMIT or player.dodge_chance >= CombatStats.MAX_DODGE_CHANCE):
-		return
-	run_traits.learn(reward_id)
-	match reward_id:
-		"trial_dodge":
-			player.dodge_chance = minf(CombatStats.MAX_DODGE_CHANCE, player.dodge_chance + TRIAL_DODGE_BONUS)
-			run_traits.learn("dodge")
-		"hero_trial":
-			hero_trial_perk = true
-			match abilities.kind:
-				Characters.Kind.RUNES:
-					attack_range_multiplier *= 1.15
-				Characters.Kind.REM:
-					abilities.rem_flail_radius *= 1.20
-				Characters.Kind.MARIN:
-					marin_threadwork.burst_scale *= 1.24
-				Characters.Kind.JINWOO:
-					jinwoo_combat.venom_scale *= 1.20
-			update_attack_range_hud()
-		"rune_spiral":
-			if abilities.kind == Characters.Kind.RUNES:
-				rune_spiral_rank = mini(rune_spiral_rank + 1, 2)
-		"rune_echo":
-			if abilities.kind == Characters.Kind.RUNES:
-				rune_echo_rank = mini(rune_echo_rank + 1, 2)
-		"rune_ring":
-			if abilities.kind == Characters.Kind.RUNES:
-				rune_count = mini(rune_count + RUNE_STEP, MAX_RUNES)
-
-		"sweep_range":
-			if has_sweep_attack():
-				sweep_rank = mini(sweep_rank + 1, MAX_SWEEP_RANK)
-				update_attack_range_hud()
-
-		"multi_shot":
-			projectile_count = mini(projectile_count + 1, MAX_PROJECTILES)
-			print("Награда: количество снарядов = ", projectile_count)
-
-		"auto_heal":
-			auto_heal_percent = minf(
-				snappedf(auto_heal_percent + AUTO_HEAL_STEP_PERCENT, AUTO_HEAL_STEP_PERCENT),
-				AUTO_HEAL_MAX_PERCENT
-			)
-
-			if auto_heal_percent > 0.0 and auto_heal_timer != null:
-				if auto_heal_timer.is_stopped():
-					auto_heal_timer.start()
-
-			print("Награда: автоматическое лечение = ", auto_heal_percent * 100.0, "%")
-
-		"mass_kill":
-			if mass_kill_unlocked:
-				return
-
-			mass_kill_unlocked = true
-
-			if mass_kill_timer != null:
-				mass_kill_timer.start(MASS_KILL_INTERVAL)
-
-			print("Награда: Арканная вспышка разблокирована.")
-
-	update_reward_progress_ui()
-	close_reward_cards()
-
-
-func close_reward_cards() -> void:
-
-	notification_timer.stop()
-	notification_panel.visible = true
-	quest_label.text = "Награда получена!"
-	quest_description_label.text = ""
-	notification_timer.start(4.0)
-	finish_upgrade_choice()
+		rewards.show_upgrade_cards()
 
 
 func _on_auto_heal_timer_timeout() -> void:
@@ -2971,7 +2007,7 @@ func _on_mass_kill_timer_timeout() -> void:
 		return
 	arcane_flash_waiting = not cast_arcane_flash()
 	mass_kill_timer.start(0.35 if arcane_flash_waiting else MASS_KILL_INTERVAL)
-	update_reward_progress_ui()
+	hud.update_reward_progress_ui()
 
 
 func cast_arcane_flash() -> bool:
@@ -2989,50 +2025,8 @@ func cast_arcane_flash() -> bool:
 	pulse.position = to_local(player.global_position)
 	pulse.radius = ARCANE_FLASH_RADIUS
 	add_child(pulse)
-	flash_screen()
+	hud.flash_screen()
 	return true
-
-
-func flash_screen() -> void:
-	if not GameSettings.values["screen_flashes"] or not is_instance_valid(flash_overlay):
-		return
-
-	flash_overlay.visible = true
-	flash_overlay.modulate.a = 0.0
-
-	if flash_tween != null:
-		flash_tween.kill()
-	flash_tween = create_tween()
-	flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	flash_tween.tween_property(flash_overlay, "modulate:a", 0.18, 0.08)
-	flash_tween.tween_property(flash_overlay, "modulate:a", 0.0, 0.30)
-	flash_tween.tween_callback(func() -> void:
-		if is_instance_valid(flash_overlay):
-			flash_overlay.visible = false
-	)
-
-
-func update_reward_progress_ui() -> void:
-	if reward_progress_label == null or reward_progress_bar == null:
-		return
-
-	if mass_kill_unlocked and mass_kill_timer != null:
-		var elapsed := MASS_KILL_INTERVAL if arcane_flash_waiting else MASS_KILL_INTERVAL - mass_kill_timer.time_left
-		reward_progress_bar.max_value = MASS_KILL_INTERVAL
-		reward_progress_bar.value = clampf(elapsed, 0.0, MASS_KILL_INTERVAL)
-		reward_progress_label.text = "Вспышка готова · ждёт цель" if arcane_flash_waiting else "Арканная вспышка · %d с" % ceili(mass_kill_timer.time_left)
-		reward_progress_bar.visible = true
-		reward_progress_label.visible = true
-		return
-
-	if auto_heal_percent > 0.0 and not mass_kill_unlocked:
-		reward_progress_bar.visible = false
-		reward_progress_label.text = "Живительный поток: " + str(int(round(auto_heal_percent * 100.0))) + "% каждые " + str(int(AUTO_HEAL_INTERVAL)) + " сек."
-		reward_progress_label.visible = true
-		return
-
-	reward_progress_bar.visible = false
-	reward_progress_label.visible = false
 
 
 # --------------------------------------------------
@@ -3050,7 +2044,6 @@ func start_next_wave() -> void:
 	wave_timer.start(WAVE_DURATION)
 
 	print("Началась волна ", current_wave)
-
 
 
 # --------------------------------------------------
@@ -3091,7 +2084,7 @@ func begin_generated_event(plan: Dictionary, practice: bool) -> bool:
 	event_intensity = float(plan.intensity)
 	event_reward = int(plan.reward)
 	apply_event_modifier(int(plan.affix), float(plan.affix_strength))
-	event_affix_text = event_modifier_label.text if plan.affix >= 0 else ""
+	event_affix_text = hud.event_modifier_label.text if plan.affix >= 0 else ""
 	if not event_runtime.begin(self, plan, practice):
 		end_random_event()
 		return false
@@ -3100,40 +2093,14 @@ func begin_generated_event(plan: Dictionary, practice: bool) -> bool:
 		BuildFeedback.play(self, "altar" if row[2] == "altar_event" else "cursed-cache")
 	elif not practice:
 		RunDiscoveries.discover("event_%d" % plan.kind, achievement_run and not tutorial_run)
-	event_icon.texture = EventArt.icon(int(plan.kind))
-	event_row.modulate.a = 0.0
-	var appear := event_row.create_tween()
-	appear.tween_property(event_row, "modulate:a", 1.0, 0.28)
-	event_label.add_theme_color_override("font_color", Color(ArenaEventDirector.CATEGORY_COLORS[row[3]]))
+	hud.show_event(int(plan.kind))
 	event_intro_left = 2.5
 	event_hud_debounce = 0.0
-	event_row.show()
-	event_icon.show()
-	event_modifier_label.show()
 	event_duration_timer.start(float(plan.duration))
 	refresh_spawn_interval()
 	update_spell_interval()
-	render_generated_event(ceili(event_duration_timer.time_left))
+	hud.render_generated_event(ceili(event_duration_timer.time_left))
 	return true
-
-
-func render_generated_event(seconds: int) -> void:
-	var plan := event_runtime.plan
-	var row: Array = ArenaEventDirector.EVENTS[plan.kind]
-	var header := "%s · %d с" % [row[0], seconds]
-	if event_intro_left > 0.0:
-		header = "Событие · " + header
-	if event_label.text != header:
-		event_label.text = header
-	if plan.kind == ArenaEventDirector.Kind.SEALS:
-		return
-	var details := event_runtime.details(self)
-	if event_intro_left > 0.0:
-		details = str(row[1]) + "\n" + details
-	if not event_affix_text.is_empty():
-		details += "\n" + event_affix_text
-	if event_modifier_label.text != details:
-		event_modifier_label.text = details
 
 
 func start_test_event(kind: int, fixed_seed: bool, seed_value: int) -> bool:
@@ -3157,31 +2124,31 @@ func start_test_event(kind: int, fixed_seed: bool, seed_value: int) -> bool:
 
 
 func apply_event_modifier(affix: int, strength: float) -> void:
-	event_modifier_label.text = ""
+	hud.event_modifier_label.text = ""
 	var percent := roundi(strength * 100.0)
 	match affix:
 		ArenaEventDirector.Affix.POWER:
 			event_spell_multiplier = 1.0 + strength
-			event_modifier_label.text = "Резонанс · Урон основных атак +%d%%" % percent
+			hud.event_modifier_label.text = "Резонанс · Урон основных атак +%d%%" % percent
 		ArenaEventDirector.Affix.CURRENT:
 			event_movement_bonus = strength
-			event_modifier_label.text = "Попутный поток · Скорость +%d%%" % percent
+			hud.event_modifier_label.text = "Попутный поток · Скорость +%d%%" % percent
 		ArenaEventDirector.Affix.HARVEST:
 			event_experience_bonus = 2 if strength >= 0.20 else 1
-			event_modifier_label.text = "Охота за искрами · Опыт со сферы +%d" % event_experience_bonus
+			hud.event_modifier_label.text = "Охота за искрами · Опыт со сферы +%d" % event_experience_bonus
 		ArenaEventDirector.Affix.PRESSURE:
 			event_spawn_multiplier = 1.0 - strength
 			event_experience_bonus = 2
-			event_modifier_label.text = "Осада · Чаще враги · XP +2"
+			hud.event_modifier_label.text = "Осада · Чаще враги · XP +2"
 		ArenaEventDirector.Affix.FOCUS:
 			abilities.event_cooldown_rate = 1.0 + strength
-			event_modifier_label.text = "Созвучие · Скорость отката способности +%d%%" % percent
+			hud.event_modifier_label.text = "Созвучие · Скорость отката способности +%d%%" % percent
 		ArenaEventDirector.Affix.SHELTER:
 			player.event_guard_multiplier = 1.0 - strength
-			event_modifier_label.text = "Завеса · Урон по тебе −%d%%" % percent
+			hud.event_modifier_label.text = "Завеса · Урон по тебе −%d%%" % percent
 	player.event_move_multiplier = (1.22 if event_starlight else 1.0) * (1.0 + event_movement_bonus)
 	refresh_spawn_interval()
-	event_modifier_label.show()
+	hud.event_modifier_label.show()
 
 
 func refresh_spawn_interval() -> void:
@@ -3228,7 +2195,7 @@ func update_event_seals(_remaining: int) -> void:
 		if not event_runtime.debug:
 			drop_experience_orb(player.global_position + Vector2(30, 0), event_reward + event_seal_count * 4)
 		end_random_event()
-		show_combat_feedback("Созвездие собрано")
+		hud.show_combat_feedback("Созвездие собрано")
 	elif nearest != null:
 		var details := "%s Печати: %d/%d · Награда: сфера опыта" % [
 			direction_hint(nearest.global_position - player.global_position),
@@ -3236,11 +2203,8 @@ func update_event_seals(_remaining: int) -> void:
 		]
 		if not event_affix_text.is_empty():
 			details += "\n" + event_affix_text
-		if event_modifier_label.text != details:
-			event_modifier_label.text = details
-
-
-
+		if hud.event_modifier_label.text != details:
+			hud.event_modifier_label.text = details
 
 
 func start_moonwell_event(at := Vector2.INF) -> void:
@@ -3315,14 +2279,14 @@ func update_arena_event(delta: float) -> void:
 		if event_runtime.update(self, delta):
 			var message := event_runtime.outcome
 			end_random_event()
-			show_combat_feedback(message)
+			hud.show_combat_feedback(message)
 			return
 		if event_runtime.plan.is_empty():
 			return
 		event_hud_debounce -= delta
 		if event_hud_debounce <= 0.0:
 			event_hud_debounce = 0.14
-			render_generated_event(remaining)
+			hud.render_generated_event(remaining)
 	if not event_seals.is_empty():
 		update_event_seals(remaining)
 	elif is_instance_valid(moonwell):
@@ -3353,8 +2317,8 @@ func end_random_event(restart := true, release_altar_after_choice := false) -> v
 	artifact_area_scale = 1.0
 	artifact_damage_scale = 1.0
 	event_attack_interval_scale = 1.0
-	event_icon.hide()
-	event_row.hide()
+	hud.event_icon.hide()
+	hud.event_row.hide()
 	event_affix_text = ""
 	for seal in event_seals:
 		seal.queue_free()
@@ -3367,7 +2331,7 @@ func end_random_event(restart := true, release_altar_after_choice := false) -> v
 	event_reward = 8
 	abilities.event_cooldown_rate = 1.0
 	player.event_guard_multiplier = 1.0
-	event_modifier_label.hide()
+	hud.event_modifier_label.hide()
 	if is_instance_valid(moonwell):
 		moonwell.queue_free()
 		moonwell = null
@@ -3432,8 +2396,8 @@ func start_boss() -> void:
 	var rotation := floori(float(bosses_defeated) / available.size())
 	spawn_boss(boss_index, rotation)
 	notification_timer.stop()
-	notification_panel.hide()
-	rift_progress_bar.hide()
+	hud.notification_panel.hide()
+	hud.rift_progress_bar.hide()
 
 
 func apply_boss_balance(boss: ArenaBoss, rotation: int) -> void:
@@ -3461,7 +2425,7 @@ func boss_build_offense() -> float:
 	var volley := 1.0
 	match abilities.kind:
 		Characters.Kind.EVA:
-			profile = 0.77 if uses_berserk() else 0.69
+			profile = 0.77 if rewards.uses_berserk() else 0.69
 			volley += 0.30 * (projectile_count - 1)
 		Characters.Kind.RUNES:
 			profile = 0.74
@@ -3505,11 +2469,8 @@ func spawn_boss(boss_index: int, rotation: int) -> void:
 	actor_layer.add_child(active_boss)
 	spawn_timer.paused = true
 	refresh_spawn_interval()
-	boss_title.text = active_boss.boss_name
-	boss_title.modulate = active_boss.accent.lightened(0.44)
-	boss_health.max_value = active_boss.max_health
-	boss_health.value = active_boss.health
-	update_objective_hud()
+	hud.show_boss(active_boss)
+	hud.update_objective_hud()
 
 
 func start_test_boss(index: int) -> bool:
@@ -3596,7 +2557,7 @@ func stop_test_boss() -> void:
 	refresh_spawn_interval()
 	testing_boss = false
 	objective_timer.paused = false
-	update_objective_hud()
+	hud.update_objective_hud()
 
 
 func stop_test_encounter() -> bool:
@@ -3612,7 +2573,7 @@ func stop_test_encounter() -> bool:
 		stopped = true
 		if effect == experience_magnet:
 			experience_magnet = null
-			magnet_hint.hide()
+			hud.magnet_hint.hide()
 			magnet_timer.start(20.0)
 		effect.queue_free()
 	if not stopped:
@@ -3631,8 +2592,8 @@ func on_boss_defeated(at: Vector2, kind: int = 0) -> void:
 	ArcaneAudio.boss_won()
 	drop_experience_orb(at, 12)
 	bosses_defeated += 1
-	pending_vow_evolution = bosses_defeated == 1 and RunEvolutions.VOWS.has(run_traits.origin)
-	pending_cursed_offer = bosses_defeated >= 2 and discoveries.curses.size() < 3 and run_traits.rng.randf() < 0.38
+	rewards.pending_vow_evolution = bosses_defeated == 1 and RunEvolutions.VOWS.has(run_traits.origin)
+	rewards.pending_cursed_offer = bosses_defeated >= 2 and discoveries.curses.size() < 3 and run_traits.rng.randf() < 0.38
 	if achievement_run:
 		Achievements.add_stat("bosses")
 		Achievements.record_max("run_bosses", bosses_defeated)
@@ -3643,259 +2604,12 @@ func on_boss_defeated(at: Vector2, kind: int = 0) -> void:
 	failed_since_boss = 0
 	trial_results.clear()
 	objective_timer.start(AFTER_BOSS_DELAY)
-	update_objective_hud()
+	hud.update_objective_hud()
 	queue_build_chest()
 	if choice_overlay.visible:
-		pending_boss_reward = true
+		rewards.pending_boss_reward = true
 	else:
-		show_boss_reward()
-
-
-func show_boss_reward() -> void:
-	open_choice("Реликвия босса", "Выбери один дар до конца забега.")
-	var relics: Array[Dictionary] = []
-	if can_upgrade_ultimate():
-		relics.append({"id": "focus", "name": "Осколок вечности", "description": "Берсерк длится на 20% дольше (макс. 8 с)." if uses_berserk() else "Откат особой способности −20%."})
-	if boss_guard_rank < 3:
-		relics.append({"id": "guard", "name": "Печать покрова", "description": "Снижает входящий урон на 12%% (%d/3)." % (boss_guard_rank + 1)})
-	if boss_stride_rank < MAX_BOSS_STRIDE_RANK:
-		relics.append({
-			"id": "stride",
-			"name": "След скитальца",
-			"description": "Скорость передвижения +%d%% (%d/%d)." % [
-				roundi(BOSS_STRIDE_BONUS * 100.0), boss_stride_rank + 1, MAX_BOSS_STRIDE_RANK,
-			],
-		})
-	if abilities.kind == Characters.Kind.NAZUNA and not nazuna_double_slash:
-		relics.push_front({
-			"id": "double_slash",
-			"name": "Двойной взмах",
-			"description": "Назуна одновременно наносит удар вперёд и назад. Действует до конца забега.",
-		})
-	if abilities.kind == Characters.Kind.REM and abilities.rem_spin_turns == 1:
-		relics.push_front({
-			"id": "double_spin",
-			"name": "Двойной оборот",
-			"description": "Булава делает два полных оборота и повторно ранит врагов при касании.",
-		})
-	if abilities.kind == Characters.Kind.RAM and ram_wind_pierce == 3:
-		relics.push_front({
-			"id": "ram_wind",
-			"name": "Пронзающий шквал",
-			"description": "Лезвие ветра пробивает до пяти врагов и медленнее теряет урон.",
-		})
-	if abilities.kind == Characters.Kind.NAZUNA and not abilities.nazuna_swarm_enhanced:
-		relics.push_front({
-			"id": "blood_swarm",
-			"name": "Багровый рой",
-			"description": "Радиус Ночного пира +24%. Предел исцеления за рой повышается с 32 до 48 HP.",
-		})
-	if marin_threadwork != null and marin_threadwork.stitches_required == 3:
-		relics = run_traits.draft_upgrades(relics, relics.size(), player_level)
-		relics = relics.slice(0, 2)
-		relics.push_front({
-			"id": "marin_double_stitch",
-			"name": "Двойной стежок",
-			"description": "Разрыв нити с площадным уроном срабатывает при двух стежках даже по живой цели.",
-		})
-	if jinwoo_combat != null and jinwoo_combat.shadow_limit < JinwooCombat.UPGRADED_SHADOW_LIMIT:
-		relics = run_traits.draft_upgrades(relics, relics.size(), player_level)
-		relics = relics.slice(0, 2)
-		relics.push_front({
-			"id": "jinwoo_legion",
-			"name": "Легион Монарха",
-			"description": "«Восстань» поднимает до четырёх теней за раз.",
-		})
-	if abilities.kind == Characters.Kind.CAPRI and capri_overload_scale == 1.0:
-		relics = run_traits.draft_upgrades(relics, relics.size(), player_level)
-		relics = relics.slice(0, 2)
-		relics.push_front({
-			"id": "capri_network", "name": "Расширенный контур",
-			"description": "Радиус Перегрузки +25% до конца забега.",
-		})
-	var distinctive: Array = HeroRewards.EVA[abilities.eva.variant] if abilities.eva != null else HeroRewards.BOSS.get(abilities.kind, [])
-	if not distinctive.is_empty() and not hero_boss_perk:
-		relics.push_front(HeroRewards.card("hero_boss", distinctive, HeroRewards.boss_icon(abilities.kind, -1 if abilities.eva == null else abilities.eva.variant)))
-	if player.dodge_chance < CombatStats.MAX_DODGE_CHANCE - 0.0001:
-		var gain := minf(CombatStats.RELIC_DODGE, CombatStats.MAX_DODGE_CHANCE - player.dodge_chance)
-		relics.insert(mini(1, relics.size()), {"id": "dodge", "name": "Шаг сквозь тень", "description": "Шанс уклонения: %d%% → %d%%. Максимум: 67%%." % [roundi(player.dodge_chance * 100.0), roundi((player.dodge_chance + gain) * 100.0)], "icon_fallback": 7})
-	if relics.size() < 2:
-		relics.append({"id": "force", "name": "Сердце короны", "description": "Урон атак +6% до конца забега.", "icon_fallback": 0})
-	var legacy_ids: Array = RunDiscoveries.LEGACIES.keys().filter(func(id: String) -> bool:
-		return RunDiscoveries.LEGACIES[id][3] == discoveries.last_boss and id not in discoveries.legacies
-	)
-	if not legacy_ids.is_empty():
-		relics.insert(mini(1, relics.size()), RunDiscoveries.card(legacy_ids[run_traits.rng.randi_range(0, legacy_ids.size() - 1)], RunDiscoveries.LEGACIES, "Наследие"))
-	for relic in relics.slice(0, 3):
-		add_choice_card(relic, choose_boss_relic.bind(relic["id"]), Color("#F2BE7F"))
-	reward_grid.get_child(0).grab_focus()
-
-
-func choose_boss_relic(relic: String) -> void:
-	if RunDiscoveries.LEGACIES.has(relic) and relic not in discoveries.legacies:
-		discoveries.legacies.append(relic)
-		record_build_discovery(relic)
-	run_traits.learn(relic)
-	match relic:
-		"dodge":
-			player.dodge_chance = minf(CombatStats.MAX_DODGE_CHANCE, player.dodge_chance + CombatStats.RELIC_DODGE)
-		"hero_boss":
-			hero_boss_perk = true
-			match abilities.kind:
-				Characters.Kind.ARCANIST:
-					cinder_radius_scale *= 1.35
-				Characters.Kind.ICE:
-					abilities.frost_radius *= 1.25
-				Characters.Kind.THUNDER:
-					abilities.lightning_limit += 2
-				Characters.Kind.RUNES:
-					abilities.ward_radius *= 1.30
-				Characters.Kind.EVA:
-					abilities.eva.form_relic = true
-		"focus":
-			upgrade_ultimate(0.20)
-		"guard":
-			if boss_guard_rank < 3:
-				boss_guard_rank += 1
-				player.incoming_damage_multiplier *= 0.88
-		"force":
-			damage_multiplier *= 1.06
-		"stride":
-			if boss_stride_rank < MAX_BOSS_STRIDE_RANK:
-				boss_stride_rank += 1
-				player.move_speed *= 1.0 + BOSS_STRIDE_BONUS
-		"double_slash":
-			if abilities.kind == Characters.Kind.NAZUNA:
-				nazuna_double_slash = true
-				update_attack_range_hud()
-		"double_spin":
-			if abilities.kind == Characters.Kind.REM:
-				abilities.rem_spin_turns = 2
-				update_attack_range_hud()
-		"ram_wind":
-			if abilities.kind == Characters.Kind.RAM:
-				ram_wind_pierce = 5
-				update_attack_range_hud()
-		"marin_double_stitch":
-			if marin_threadwork != null:
-				marin_threadwork.stitches_required = 2
-				update_attack_range_hud()
-		"jinwoo_legion":
-			if jinwoo_combat != null:
-				jinwoo_combat.shadow_limit = JinwooCombat.UPGRADED_SHADOW_LIMIT
-				update_attack_range_hud()
-		"capri_network":
-			capri_overload_scale = 1.25
-		"blood_swarm":
-			if abilities.kind == Characters.Kind.NAZUNA:
-				abilities.nazuna_swarm_enhanced = true
-	finish_upgrade_choice()
-
-
-func update_quest_countdown() -> void:
-	quest_countdown.visible = quest_active
-	if not quest_active:
-		displayed_quest_seconds = -1
-		return
-	var timer := quest_deadline
-	if current_quest_index == 1:
-		timer = magic_stone_timer
-	elif current_quest_index == 3:
-		timer = storm_timer
-	var remaining := ceili(timer.time_left)
-	if remaining == displayed_quest_seconds:
-		return
-	displayed_quest_seconds = remaining
-	quest_countdown.text = "Осталось · %02d:%02d" % [int(remaining / 60.0), remaining % 60]
-	quest_countdown.add_theme_color_override("font_color", Color("#FFAC9A") if remaining <= 10 else Color("#E2C5FF"))
-
-
-func create_objective_hud(canvas: CanvasLayer) -> void:
-	objective_stack = VBoxContainer.new()
-	objective_stack.name = "ObjectiveHUD"
-	objective_stack.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	objective_stack.offset_top = 9
-	objective_stack.add_theme_constant_override("separation", 7)
-	objective_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(objective_stack)
-	var fit_stack := func() -> void:
-		var half := clampf((get_viewport_rect().size.x - 495.0) * 0.5, 90.0, 195.0)
-		objective_stack.offset_left = -half
-		objective_stack.offset_right = half
-	get_viewport().size_changed.connect(fit_stack)
-	fit_stack.call()
-
-	var panel := PanelContainer.new()
-	panel.name = "TrialProgress"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	use_hud_style(panel)
-	objective_stack.add_child(panel)
-
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 7)
-	panel.add_child(layout)
-	objective_status = Label.new()
-	objective_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	objective_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	objective_status.add_theme_font_size_override("font_size", 14)
-	objective_status.add_theme_color_override("font_color", Color("#F7E6D5"))
-	layout.add_child(objective_status)
-
-	objective_sigils = TrialSigils.new()
-	layout.add_child(objective_sigils)
-
-	boss_panel = PanelContainer.new()
-	boss_panel.name = "BossHealth"
-	boss_panel.hide()
-	boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	use_hud_style(boss_panel)
-	objective_stack.add_child(boss_panel)
-
-	var boss_layout := VBoxContainer.new()
-	boss_panel.add_child(boss_layout)
-	boss_title = Label.new()
-	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_title.add_theme_font_override("font", SealFrame.TITLE_FONT)
-	boss_title.add_theme_font_size_override("font_size", 16)
-	boss_layout.add_child(boss_title)
-	boss_health = ProgressBar.new()
-	boss_health.custom_minimum_size.y = 10
-	boss_health.show_percentage = false
-	SealFrame.progress(boss_health, Color("#E49478"))
-	boss_layout.add_child(boss_health)
-
-
-func update_objective_hud() -> void:
-	if tutorial_run:
-		objective_status.text = "Учебный забег"
-		return
-	var remaining := QUESTS_PER_BOSS - completed_since_boss
-	var progress := "Испытания %d/%d" % [completed_since_boss, QUESTS_PER_BOSS]
-	var has_boss := is_instance_valid(active_boss)
-	if boss_panel.visible != has_boss:
-		boss_panel.visible = has_boss
-	objective_sigils.update_state(trial_results, remaining == 0 or has_boss)
-	var status: String
-
-	if run_results_open or player.is_dead:
-		status = progress + "  ·  Забег окончен"
-	elif is_instance_valid(active_boss):
-		if boss_health.value != active_boss.health:
-			boss_health.value = active_boss.health
-		status = "Тестовый бой" if testing_boss else progress + " · Бой с боссом"
-	elif quest_active:
-		status = "Тестовое испытание" if is_test_quest else "%s · До босса: %d · В процессе" % [progress, remaining]
-	elif remaining == 0:
-		status = "%s · Босс через %d с" % [progress, ceili(objective_timer.time_left)]
-		if failed_since_boss > 0:
-			status = "Босс через %d с · усилен · Провалов: %d" % [ceili(objective_timer.time_left), failed_since_boss]
-	else:
-		status = "%s · До босса: %d · Новое через %d с" % [
-			progress, remaining, ceili(objective_timer.time_left),
-		]
-
-	if objective_status.text != status:
-		objective_status.text = status
+		rewards.show_boss_reward()
 
 
 func on_vow_ability() -> void:
@@ -3915,7 +2629,7 @@ func on_vow_ability() -> void:
 func reduce_vow_ability_recharge() -> void:
 	if not run_traits.owns("accumulator") or run_traits.active("accumulator"):
 		return
-	if uses_berserk():
+	if rewards.uses_berserk():
 		if abilities.eva.berserk_recovery <= 0.0 or abilities.eva.active_left > 0.0:
 			return
 		abilities.eva.berserk_recovery = maxf(0.0, abilities.eva.berserk_recovery - 0.6)
@@ -3951,7 +2665,7 @@ func apply_vow_area_upgrade(scale: float = 1.12) -> void:
 	attack_range_multiplier = maxf(attack_range_multiplier, minf(2.10, attack_range_multiplier * scale))
 	if jinwoo_combat != null:
 		jinwoo_combat.slash_arc_scale = 1.12
-		update_attack_range_hud()
+		hud.update_attack_range_hud()
 		return
 	match abilities.kind:
 		Characters.Kind.ARCANIST:
@@ -3966,7 +2680,7 @@ func apply_vow_area_upgrade(scale: float = 1.12) -> void:
 			abilities.rem_flail_radius = minf(abilities.rem_flail_radius * 1.12, current_attack_range(false, false) * 0.45)
 		Characters.Kind.MARIN:
 			marin_threadwork.burst_scale = minf(2.0, marin_threadwork.burst_scale * scale)
-	update_attack_range_hud()
+	hud.update_attack_range_hud()
 
 
 func update_vow_effects(delta: float) -> void:
@@ -4057,18 +2771,6 @@ func cast_vow_pulse(at: Vector2, radius: float, strength: float, push: float, ex
 		add_child(impact)
 
 
-func use_hud_style(panel: PanelContainer, opacity: float = 0.40) -> void:
-	var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	style.bg_color.a = minf(opacity + 0.09, 1.0)
-	style.border_color.a = 0.48
-	style.content_margin_left = 10.0
-	style.content_margin_right = 10.0
-	style.content_margin_top = 7.0
-	style.content_margin_bottom = 7.0
-	panel.add_theme_stylebox_override("panel", style)
-	SealFrame.border(panel, Color("#C7A0F2", 0.72), true)
-
-
 func start_test_quest(quest_index: int) -> bool:
 	if player.get("is_dead") or (quest_active and not is_test_quest) or quest_index < 0 or quest_index >= quest_names.size():
 		return false
@@ -4104,30 +2806,22 @@ func start_quest(
 	quest_active = true
 
 	notification_timer.stop()
-	notification_panel.visible = true
-
-	quest_label.text = "Новое задание"
-
-	quest_description_label.text = (
-		quest_names[quest_index]
-		+ "\n"
-		+ quest_descriptions[quest_index]
-	)
+	hud.show_trial("Новое задание", quest_names[quest_index] + "\n" + quest_descriptions[quest_index])
 
 	if quest_index == 0:
-		quest_button.visible = false
+		hud.quest_button.visible = false
 		create_rift()
 
 	elif quest_index == 1:
-		quest_button.visible = false
+		hud.quest_button.visible = false
 		start_magic_stone_quest()
 
 	elif quest_index == 2:
-		quest_button.visible = false
+		hud.quest_button.visible = false
 		spawn_quest_mobs()
 
 	elif quest_index == 3:
-		quest_button.visible = false
+		hud.quest_button.visible = false
 		start_magic_storm_quest()
 
 	print(
@@ -4149,7 +2843,7 @@ func cancel_current_quest_for_test() -> void:
 	)
 
 	quest_active = false
-	update_quest_countdown()
+	hud.update_quest_countdown()
 
 	# Останавливаем таймер кристаллов.
 	if magic_stone_timer != null:
@@ -4180,15 +2874,15 @@ func cancel_current_quest_for_test() -> void:
 	# Сбрасываем прогресс портала.
 	rift_seal_progress = 0.0
 
-	if rift_progress_bar != null:
-		rift_progress_bar.value = 0.0
-		rift_progress_bar.visible = false
+	if hud.rift_progress_bar != null:
+		hud.rift_progress_bar.value = 0.0
+		hud.rift_progress_bar.visible = false
 
-	quest_button.visible = false
+	hud.quest_button.visible = false
 
 	notification_timer.stop()
 
-	notification_panel.visible = false
+	hud.notification_panel.visible = false
 
 func complete_current_quest() -> void:
 	if not quest_active:
@@ -4200,12 +2894,12 @@ func complete_current_quest() -> void:
 		run_trials += 1
 		if achievement_run:
 			Achievements.record_max("run_trials", run_trials)
-	update_quest_countdown()
+	hud.update_quest_countdown()
 
 	if is_instance_valid(player):
 		player.call("play_quest_attack_animation")
 
-	quest_button.visible = false
+	hud.quest_button.visible = false
 
 	var closing_portal := is_instance_valid(rift_object) and current_quest_index == 0
 	if is_instance_valid(rift_object):
@@ -4217,8 +2911,8 @@ func complete_current_quest() -> void:
 	rift_object = null
 
 	rift_seal_progress = 0.0
-	rift_progress_bar.value = 0.0
-	rift_progress_bar.visible = false
+	hud.rift_progress_bar.value = 0.0
+	hud.rift_progress_bar.visible = false
 
 	if magic_stone_timer != null:
 		magic_stone_timer.stop()
@@ -4235,15 +2929,7 @@ func complete_current_quest() -> void:
 	clear_storm_strikes()
 
 	notification_timer.stop()
-	notification_panel.visible = true
-
-	quest_label.text = "Задание выполнено!"
-
-	quest_description_label.text = (
-		"Испытание пройдено!
-"
-		+ "Выбери одну особую награду."
-	)
+	hud.show_trial("Задание выполнено!", "Испытание пройдено!\nВыбери одну особую награду.")
 
 	print("Задание выполнено: ", quest_names[current_quest_index])
 
@@ -4254,14 +2940,14 @@ func complete_current_quest() -> void:
 		record_trial_result(true)
 	else:
 		objective_timer.paused = false
-		quest_description_label.text = "Тестовое испытание пройдено."
+		hud.quest_description_label.text = "Тестовое испытание пройдено."
 		notification_timer.start(3.0)
 		return
 	if closing_portal:
 		await get_tree().create_timer(0.77, false).timeout
 		if player.is_dead:
 			return
-	show_quest_reward_cards()
+	rewards.show_quest_reward_cards()
 
 func record_trial_result(passed: bool) -> void:
 	trial_results.append(passed)
@@ -4273,7 +2959,7 @@ func record_trial_result(passed: bool) -> void:
 	else:
 		failed_since_boss += 1
 	objective_timer.start(BEFORE_BOSS_DELAY if completed_since_boss >= QUESTS_PER_BOSS else BETWEEN_QUESTS_DELAY)
-	update_objective_hud()
+	hud.update_objective_hud()
 
 
 func fail_current_quest() -> void:
@@ -4291,8 +2977,8 @@ func fail_current_quest() -> void:
 		rift_object = null
 
 	quest_active = false
-	update_quest_countdown()
-	quest_button.visible = false
+	hud.update_quest_countdown()
+	hud.quest_button.visible = false
 
 	if magic_stone_timer != null:
 		magic_stone_timer.stop()
@@ -4307,29 +2993,13 @@ func fail_current_quest() -> void:
 	clear_quest_mobs()
 	clear_storm_strikes()
 
-	rift_progress_bar.visible = false
+	hud.rift_progress_bar.visible = false
 
 	notification_timer.stop()
-	notification_panel.visible = true
-
-	quest_label.text = "Задание провалено!"
-
-	if current_quest_index == 1:
-		quest_description_label.text = "Время вышло. Кристаллы маны исчезли."
-	elif current_quest_index == 3:
-		quest_description_label.text = "Магический шторм оказался слишком сильным."
-	else:
-		quest_description_label.text = "Задание не выполнено."
-
-	if not is_test_quest and completed_since_boss == QUESTS_PER_BOSS:
-		quest_description_label.text += "\nПровалов: %d. Босс усилен." % failed_since_boss
+	hud.show_trial_failure()
 	notification_timer.start(4.0)
 
 	print("Задание провалено: ", quest_names[current_quest_index])
-
-
-func hide_quest_notification() -> void:
-	notification_panel.visible = false
 
 
 # --------------------------------------------------
@@ -4347,10 +3017,7 @@ func spawn_quest_mobs() -> void:
 
 	quest_mobs_remaining = mob_scenes.size()
 
-	rift_progress_bar.max_value = QUEST_MOB_COUNT
-	rift_progress_bar.value = 0
-	rift_progress_bar.show_percentage = false
-	rift_progress_bar.visible = true
+	hud.start_trial_progress(QUEST_MOB_COUNT)
 
 	for mob_scene in mob_scenes:
 		var mob := mob_scene.instantiate() as CharacterBody2D
@@ -4369,7 +3036,7 @@ func spawn_quest_mobs() -> void:
 		mob.set("practice", is_test_quest)
 		mob.global_position = get_quest_mob_spawn_position()
 
-	update_quest_mobs_ui()
+	hud.update_quest_mobs_ui()
 
 	if quest_mobs_remaining <= 0:
 		complete_current_quest()
@@ -4387,36 +3054,15 @@ func on_quest_mob_died(_mob: Node) -> void:
 
 	quest_mobs_remaining = maxi(quest_mobs_remaining - 1, 0)
 
-	update_quest_mobs_ui()
+	hud.update_quest_mobs_ui()
 
 	if quest_mobs_remaining <= 0:
 		complete_current_quest()
 
 
-func update_quest_mobs_ui() -> void:
-	if not quest_active or current_quest_index != 2:
-		return
-
-	var defeated := QUEST_MOB_COUNT - quest_mobs_remaining
-
-	quest_label.text = "Охота на магов"
-
-	quest_description_label.text = (
-		"Уничтожено: "
-		+ str(defeated)
-		+ " / "
-		+ str(QUEST_MOB_COUNT)
-		+ " · Указатели у края экрана"
-	)
-
-	rift_progress_bar.max_value = QUEST_MOB_COUNT
-	rift_progress_bar.value = defeated
-	rift_progress_bar.visible = true
-
-
 func clear_quest_mobs() -> void:
-	if is_instance_valid(quest_mage_guide):
-		quest_mage_guide.track([])
+	if is_instance_valid(hud.quest_mage_guide):
+		hud.quest_mage_guide.track([])
 	for mob in get_tree().get_nodes_in_group("quest_mobs"):
 		if is_instance_valid(mob):
 			mob.queue_free()
@@ -4433,16 +3079,13 @@ func start_magic_stone_quest() -> void:
 
 	clear_magic_stones()
 
-	rift_progress_bar.visible = true
-	rift_progress_bar.max_value = MAGIC_STONE_COUNT
-	rift_progress_bar.value = 0
-	rift_progress_bar.show_percentage = false
+	hud.start_trial_progress(MAGIC_STONE_COUNT)
 
 	spawn_magic_stones()
 
 	magic_stone_timer.start(MAGIC_STONE_TIME)
 
-	update_magic_stone_quest_ui()
+	hud.update_magic_stone_quest_ui()
 
 	print("Начался сбор магических камней.")
 
@@ -4504,22 +3147,10 @@ func _on_magic_stone_body_entered(
 
 	magic_stones_collected += 1
 
-	update_magic_stone_quest_ui()
+	hud.update_magic_stone_quest_ui()
 
 	if magic_stones_collected >= MAGIC_STONE_COUNT:
 		complete_current_quest()
-
-
-func update_magic_stone_quest_ui() -> void:
-	if not quest_active or current_quest_index != 1:
-		return
-
-	quest_label.text = "Собрать кристаллы маны"
-	quest_description_label.text = "Собрано: %d / %d" % [magic_stones_collected, MAGIC_STONE_COUNT]
-
-	rift_progress_bar.max_value = MAGIC_STONE_COUNT
-	rift_progress_bar.value = magic_stones_collected
-	rift_progress_bar.visible = true
 
 
 func _on_magic_stone_time_finished() -> void:
@@ -4550,30 +3181,9 @@ func start_magic_storm_quest() -> void:
 	storm_timer.start(STORM_DURATION)
 	spawn_storm_strike()
 
-	rift_progress_bar.max_value = STORM_DURATION
-	rift_progress_bar.value = 0.0
-	rift_progress_bar.show_percentage = false
-	rift_progress_bar.visible = true
+	hud.start_trial_progress(STORM_DURATION)
 
-	update_magic_storm_ui()
-
-
-func update_magic_storm_ui() -> void:
-	if not quest_active or current_quest_index != 3:
-		return
-
-	var time_left := 0.0
-
-	if storm_timer != null and not storm_timer.is_stopped():
-		time_left = storm_timer.time_left
-
-	quest_label.text = "Переживи метеоритный шторм"
-
-	quest_description_label.text = "Следи за кругами падения метеоритов!"
-
-	rift_progress_bar.max_value = STORM_DURATION
-	rift_progress_bar.value = STORM_DURATION - time_left
-	rift_progress_bar.visible = true
+	hud.update_magic_storm_ui()
 
 
 func storm_stage(elapsed: float) -> int:
@@ -4696,11 +3306,9 @@ func create_rift() -> void:
 
 	rift_seal_progress = 0.0
 
-	rift_progress_bar.value = 0.0
-	rift_progress_bar.max_value = RIFT_SEAL_TIME
-	rift_progress_bar.visible = true
+	hud.start_trial_progress(RIFT_SEAL_TIME)
 
-	notification_panel.visible = true
+	hud.notification_panel.visible = true
 	notification_timer.stop()
 
 	var rift_position := arena.free_point(Rect2(-750, -450, 1500, 900), player.global_position, RIFT_MIN_DISTANCE_FROM_PLAYER, 68.0)
@@ -4718,7 +3326,7 @@ func create_rift() -> void:
 
 func _process(delta: float) -> void:
 	if quest_active and current_quest_index == 2 and not player.is_dead:
-		quest_mage_guide.track(get_tree().get_nodes_in_group("quest_mobs"))
+		hud.quest_mage_guide.track(get_tree().get_nodes_in_group("quest_mobs"))
 	if not player.get("is_dead") and not testing_boss and not (quest_active and is_test_quest):
 		run_seconds += delta
 		if achievement_run:
@@ -4733,12 +3341,12 @@ func _process(delta: float) -> void:
 	update_arena_event(delta)
 	update_camera_shake(delta)
 	update_experience_magnet()
-	update_ability_hud(delta)
-	update_objective_hud()
+	hud.update_ability_hud(delta)
+	hud.update_objective_hud()
 	if is_instance_valid(build_chest):
 		build_chest.prompt.visible = not player.get("is_dead") and player.global_position.distance_to(build_chest.global_position) <= BuildChest.OPEN_RANGE and not (shared_interaction_hint() and altar_has_priority())
-	update_reward_progress_ui()
-	update_quest_countdown()
+	hud.update_reward_progress_ui()
+	hud.update_quest_countdown()
 	var inside_portal := quest_active and not is_test_quest and is_instance_valid(rift_object) and player.global_position.distance_to(rift_object.global_position) <= RIFT_SEAL_RADIUS
 	if inside_portal != portal_spawn_relief:
 		portal_spawn_relief = inside_portal
@@ -4748,14 +3356,14 @@ func _process(delta: float) -> void:
 		return
 
 	if current_quest_index == 1:
-		update_magic_stone_quest_ui()
+		hud.update_magic_stone_quest_ui()
 		return
 
 	if current_quest_index == 2:
 		return
 
 	if current_quest_index == 3:
-		update_magic_storm_ui()
+		hud.update_magic_storm_ui()
 		return
 
 	if current_quest_index != 0:
@@ -4769,164 +3377,17 @@ func _process(delta: float) -> void:
 		rift_seal_progress += delta
 		rift_object.seal_progress = clampf(rift_seal_progress / RIFT_SEAL_TIME, 0.0, 1.0)
 
-		rift_progress_bar.value = rift_seal_progress
-
-		quest_description_label.text = (
-			"Закрытие портала: "
-			+ ("%.1f" % rift_seal_progress).replace(".", ",")
-			+ " / "
-			+ ("%.1f" % RIFT_SEAL_TIME).replace(".", ",")
-			+ " сек."
-		)
+		hud.update_rift(rift_seal_progress, true)
 
 		if rift_seal_progress >= RIFT_SEAL_TIME:
 			complete_current_quest()
 	else:
-		rift_progress_bar.value = rift_seal_progress
-		quest_description_label.text = "Вернись в круг портала · прогресс сохранён" if rift_seal_progress > 0.0 else "Встань в круг портала, чтобы начать запечатывание"
+		hud.update_rift(rift_seal_progress, false)
 
 
 # --------------------------------------------------
 # ИНТЕРФЕЙС
 # --------------------------------------------------
-
-func create_ability_hud(canvas: CanvasLayer) -> void:
-	var panel := PanelContainer.new()
-	panel.name = "AbilityHud"
-	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	panel.offset_left = -232
-	panel.offset_right = -12
-	panel.offset_top = -90
-	panel.offset_bottom = -10
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	use_hud_style(panel)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(panel)
-
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 5)
-	panel.add_child(content)
-
-	ability_heading = Label.new()
-	var heading := ability_heading
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_theme_font_size_override("font_size", 15)
-	heading.add_theme_color_override("font_color", abilities.profile["color"])
-	content.add_child(heading)
-
-	ability_status = Label.new()
-	ability_status.name = "AbilityStatus"
-	ability_status.add_theme_font_size_override("font_size", 14)
-	ability_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(ability_status)
-
-	ability_progress = ProgressBar.new()
-	ability_progress.custom_minimum_size.y = 5
-	ability_progress.max_value = abilities.profile["cooldown"]
-	ability_progress.show_percentage = false
-	content.add_child(ability_progress)
-	SealFrame.progress(ability_progress, abilities.profile["color"])
-	attack_range_label = Label.new()
-	attack_range_label.add_theme_font_size_override("font_size", 14)
-	attack_range_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	update_attack_range_hud()
-	update_ability_hud(0.0)
-
-
-func update_attack_range_hud() -> void:
-	if jinwoo_combat != null:
-		attack_range_label.text = "Клинок: %d/%d · Тени: до %d" % [roundi(current_attack_range()), JinwooCombat.MAX_BLADE_REACH, jinwoo_combat.shadow_limit]
-		attack_range_label.visible = true
-		return
-	if marin_threadwork != null:
-		attack_range_label.text = "Иглы · Стежков до разрыва: %d" % marin_threadwork.stitches_required
-		attack_range_label.visible = true
-		return
-	if abilities.eva != null:
-		attack_range_label.text = "Копьё · Урон слабеет при пробивании"
-		if attack_range_multiplier > 1.0:
-			attack_range_label.text += " · Ширина +%d%%" % roundi((attack_range_multiplier - 1.0) * 100.0)
-		attack_range_label.visible = true
-		return
-	if abilities.kind == Characters.Kind.FRIEREN:
-		attack_range_label.text = "Зольтраак · Целей: %d" % zoltraak_limit()
-		if attack_range_multiplier > 1.0:
-			attack_range_label.text += " · Дальность +%d%%" % roundi((attack_range_multiplier - 1.0) * 100.0)
-		attack_range_label.visible = true
-		return
-	if abilities.kind == Characters.Kind.RAM:
-		attack_range_label.text = "Лезвие ветра · Целей: %d" % ram_wind_pierce
-		if attack_range_multiplier > 1.0:
-			attack_range_label.text += " · Дальность +%d%%" % roundi((attack_range_multiplier - 1.0) * 100.0)
-		attack_range_label.visible = true
-		return
-	if has_sweep_attack():
-		attack_range_label.text = "Дальность взмаха: %d" % roundi(current_attack_range())
-		if nazuna_double_slash:
-			attack_range_label.text += " · В две стороны"
-		elif abilities.kind == Characters.Kind.REM and abilities.rem_spin_turns > 1:
-			attack_range_label.text += " · Оборотов: %d" % abilities.rem_spin_turns
-	else:
-		attack_range_label.text = "Дальность основных атак: %+d%%" % roundi((attack_range_multiplier - 1.0) * 100.0)
-		attack_range_label.visible = not is_equal_approx(attack_range_multiplier, 1.0)
-
-
-func update_ability_hud(delta: float) -> void:
-	var prefix := "Авто" if abilities.eva != null else GameSettings.ability_hint()
-	ability_heading.text = prefix + " · " + str(abilities.profile["ability"])
-	ability_hint_left = maxf(0.0, ability_hint_left - delta)
-	var cooldown: float = abilities.cooldown_left
-	if abilities.eva != null:
-		update_eva_hud(cooldown)
-		return
-	ability_progress.max_value = abilities.get_cooldown()
-	ability_progress.value = ability_progress.max_value - cooldown
-	if player.get("is_dead"):
-		ability_status.text = "Персонаж погиб"
-	elif is_instance_valid(classic_cut_in) or is_instance_valid(experimental_cut_in) or is_instance_valid(gojo_cut_in):
-		ability_status.text = "Подготовка способности"
-	elif jinwoo_combat != null and abilities.effect_left > 0.0:
-		ability_status.text = "Тени: %d · %d с · Откат %d с" % [get_tree().get_node_count_in_group("jinwoo_shadows"), ceili(abilities.effect_left), ceili(cooldown)]
-	elif abilities.kind == Characters.Kind.MARIN and abilities.effect_left > 0.0:
-		ability_status.text = "Два стежка: %d с · Откат %d с" % [ceili(abilities.effect_left), ceili(cooldown)]
-	elif abilities.kind == Characters.Kind.FRIEREN and abilities.effect_left > 0.0:
-		ability_status.text = "Цветение: %d с · Откат: %d с" % [ceili(abilities.effect_left), ceili(cooldown)]
-	elif abilities.effect_left > 0.0 and [Characters.Kind.ARCANIST, Characters.Kind.RUNES].has(abilities.kind):
-		ability_status.text = "Активно: %d сек. · Откат: %d сек." % [ceili(abilities.effect_left), ceili(cooldown)]
-	elif cooldown > 0.0:
-		ability_status.text = "Перезарядка: %d сек." % ceili(cooldown)
-	elif ability_hint_left > 0.0:
-		ability_status.text = "Подойди ближе к врагам"
-	elif abilities.kind == Characters.Kind.RUNES:
-		ability_status.text = "Готово · %s · Рун: %d" % [GameSettings.ability_hint(), rune_count]
-	else:
-		ability_status.text = "Готово · %s" % GameSettings.ability_hint()
-
-
-func update_eva_hud(cooldown: float) -> void:
-	var eva := abilities.eva
-	if player.get("is_dead"):
-		ability_status.text = "Ева отключена"
-		ability_progress.value = 0.0
-	elif eva.active_left > 0.0:
-		ability_progress.max_value = eva.active_duration
-		ability_progress.value = eva.active_left
-		ability_status.text = "Активен: %d с" % ceili(eva.active_left)
-		if eva.variant == Characters.EvaVariant.UNIT_00:
-			ability_status.text += " · Щит: %d HP" % ceili(eva.shield_budget)
-		elif eva.is_beast():
-			ability_status.text += " · " + ("Рывок · %s" % GameSettings.ability_hint() if eva.dash_available else "Рывок использован")
-	elif eva.variant == Characters.EvaVariant.UNIT_01:
-		ability_progress.max_value = eva.BERSERK_RECOVERY
-		ability_progress.value = eva.BERSERK_RECOVERY - eva.berserk_recovery
-		if eva.berserk_recovery > 0.0:
-			ability_status.text = "Откат берсерка: %d с" % ceili(eva.berserk_recovery)
-		else:
-			ability_status.text = "Берсерк при HP < 30%" if eva.berserk_armed else "Восстанови минимум 55% HP"
-	else:
-		ability_progress.max_value = abilities.get_cooldown()
-		ability_progress.value = ability_progress.max_value - cooldown
-		ability_status.text = "Активация через %d с" % ceili(cooldown)
 
 
 func shared_interaction_hint() -> bool:
@@ -4977,7 +3438,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("open_chest"):
 		get_viewport().set_input_as_handled()
-		open_build_chest()
+		rewards.open_build_chest()
 		return
 	if not event.is_action_pressed("character_ability"):
 		return
@@ -4985,10 +3446,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var activated := abilities.activate()
 	if activated and "sacrifice_seal" in discoveries.curses:
 		player.health = maxf(1.0, player.health - player.max_health * 0.08)
-		update_health_ui(player.health, player.max_health)
+		hud.update_health_ui(player.health, player.max_health)
 	if not activated and abilities.eva == null and abilities.cooldown_left <= 0.0:
 		ability_hint_left = 1.8
-	update_ability_hud(0.0)
+	hud.update_ability_hud(0.0)
 
 
 func queue_build_chest() -> void:
@@ -5008,88 +3469,7 @@ func spawn_build_chest() -> void:
 	build_chest.name = "BuildChest"
 	build_chest.position = to_local(chest_point)
 	add_child(build_chest)
-	update_build_hud()
-
-
-func open_build_chest() -> void:
-	if not is_instance_valid(build_chest) or build_chest.global_position.distance_to(player.global_position) > BuildChest.OPEN_RANGE:
-		return
-
-	build_chest.queue_free()
-	build_chest = null
-	if achievement_run:
-		Achievements.add_stat("chests")
-	update_build_hud()
-	open_choice("Сундук с реликвиями", "Выбери печать или усили ветку. Две ветки II уровня открывают синергию.")
-	var branch_ids := BUILD_BRANCHES.keys().filter(func(id: String) -> bool: return build_ranks[id] < MAX_BUILD_RANK)
-	var sigils := run_traits.draft(run_traits.available_sigils(), 1)
-	var branches := branch_ids.map(func(id: String) -> Dictionary: return {"id": id})
-	for option in run_traits.draft_upgrades(branches, 3 - sigils.size(), player_level):
-		var id: String = option.id
-		var rank: int = build_ranks[id]
-		if rank == MAX_BUILD_RANK:
-			continue
-		var branch: Dictionary = BUILD_BRANCHES[id]
-		var description: String = branch["mastery"] if rank + 1 == MAX_BUILD_RANK else branch["description"]
-		for synergy in BUILD_SYNERGIES:
-			if rank + 1 != BUILD_SYNERGY_RANK or id not in [synergy["first"], synergy["second"]]:
-				continue
-			var partner: String = synergy["second"] if id == synergy["first"] else synergy["first"]
-			if build_ranks[partner] >= BUILD_SYNERGY_RANK:
-				description += "\n%s — %s" % [synergy["name"], synergy["effect"]]
-		var card := {
-			"id": id,
-			"name": "%s · %d/%d" % [branch["name"], rank + 1, MAX_BUILD_RANK],
-			"description": description,
-		}
-		add_choice_card(card, choose_build_upgrade.bind(id), branch["color"])
-	for id in sigils:
-		var sigil: Dictionary = RunTraits.SIGILS[id]
-		add_choice_card({"id": id, "name": sigil["name"], "description": sigil["effect"], "icon_fallback": 10}, choose_sigil.bind(id), sigil["color"])
-	reward_grid.get_child(0).grab_focus()
-
-
-func choose_sigil(id: String) -> void:
-	if not RunTraits.SIGILS.has(id) or run_traits.sigils.has(id):
-		return
-	run_traits.sigils.append(id)
-	run_traits.learn(id)
-	if achievement_run:
-		Achievements.record_max("sigils", run_traits.sigils.size())
-	match id:
-		"echo":
-			abilities.shorten_cooldown(0.87)
-		"reach":
-			attack_range_multiplier *= 1.15
-		"jade":
-			player.max_health += 16.0
-			player.restore_health(player.max_health * 0.18)
-		"pulse":
-			cooldown_multiplier *= 0.90
-	update_spell_interval()
-	update_attack_range_hud()
-	update_build_hud()
-	spawn_build_chest()
-	finish_upgrade_choice()
-
-
-func choose_build_upgrade(id: String) -> void:
-	run_traits.learn(id)
-	if not build_ranks.has(id) or build_ranks[id] >= MAX_BUILD_RANK:
-		return
-	build_ranks[id] += 1
-	if achievement_run and BUILD_SYNERGIES.any(func(pair: Dictionary) -> bool: return has_build_synergy(pair["first"], pair["second"])):
-		Achievements.record_max("synergy", 1)
-	if id == "vitality":
-		player.max_health += 20.0
-		player.health += 20.0
-		update_health_ui(player.health, player.max_health)
-		if build_ranks[id] == MAX_BUILD_RANK:
-			player.incoming_damage_multiplier *= 0.88
-	update_spell_interval()
-	spawn_build_chest()
-	update_build_hud()
-	finish_upgrade_choice()
+	hud.update_build_hud()
 
 
 func has_build_synergy(first: String, second: String) -> bool:
@@ -5149,7 +3529,7 @@ func interact_expansion_site() -> void:
 		return
 	var site := event_runtime.sites[0]
 	if player.global_position.distance_squared_to(site.global_position) > ArenaEventRuntime.INTERACT_RANGE ** 2:
-		show_combat_feedback("Подойди к объекту ближе")
+		hud.show_combat_feedback("Подойди к объекту ближе")
 		return
 	if choice_overlay.visible or get_tree().paused:
 		return
@@ -5159,293 +3539,9 @@ func interact_expansion_site() -> void:
 	record_build_discovery("altar_event" if kind == ArenaEventDirector.Kind.ALTAR else "cursed_cache")
 	end_random_event(true, kind == ArenaEventDirector.Kind.ALTAR)
 	if kind == ArenaEventDirector.Kind.CURSED_CACHE:
-		show_cursed_offer()
+		rewards.show_cursed_offer()
 	else:
-		show_altar_deals()
-
-
-func show_altar_deals() -> void:
-	var options := RunDiscoveries.DEALS.keys()
-	if player.max_health < 55.0:
-		options.erase("flesh")
-		options.erase("soul")
-	if discoveries.curses.size() >= 3:
-		options.erase("void_deal")
-	if crit_chance >= CombatStats.MAX_CRIT_CHANCE - 0.01:
-		options.erase("defense")
-	if uses_berserk():
-		options.erase("exchange")
-		options.erase("conductor")
-	if current_experience < 3:
-		options.erase("knowledge")
-	if cooldown_multiplier <= MIN_AUTOATTACK_COOLDOWN_SCALE:
-		options.erase("soul")
-	var preference: String = {"glass": "blood", "swift": "soul", "warden": "flesh", "mystic": "conductor",
-		"hunter": "defense", "harvester": "knowledge"}.get(run_traits.origin, "blood")
-	open_choice("Алтарь сделок", "Выбери сделку либо уйди. Цена списывается сразу.")
-	for _index in range(mini(2, options.size())):
-		var index := options.find(preference) if _index == 0 and options.has(preference) else run_traits.rng.randi_range(0, options.size() - 1)
-		var id: String = options.pop_at(index)
-		add_choice_card(RunDiscoveries.card(id, RunDiscoveries.DEALS, "Сделка"), take_altar_deal.bind(id), Color("#B897EC"))
-	add_choice_card({"id": "back", "name": "Уйти", "description": "Ничего не менять."}, finish_upgrade_choice, Color("#998AB5"))
-	reward_grid.get_child(reward_grid.get_child_count() - 1).grab_focus()
-
-
-func take_altar_deal(id: String) -> void:
-	match id:
-		"flesh":
-			change_build_max_health(player.max_health - 18.0)
-			if abilities.kind == Characters.Kind.RUNES and rune_count < MAX_RUNES:
-				rune_count += 1
-			elif not has_sweep_attack() and projectile_count < MAX_PROJECTILES:
-				projectile_count += 1
-			else:
-				damage_multiplier *= 1.16
-		"blood":
-			player.health = maxf(1.0, player.health * 0.70)
-			update_health_ui(player.health, player.max_health)
-			damage_multiplier *= 1.14
-		"soul":
-			change_build_max_health(player.max_health - 12.0)
-			cooldown_multiplier *= 0.87
-		"defense":
-			player.incoming_damage_multiplier *= 1.12
-			crit_chance = minf(CombatStats.MAX_CRIT_CHANCE, crit_chance + 0.08)
-		"knowledge":
-			current_experience -= ceili(current_experience * 0.40)
-			update_experience_ui()
-			match run_traits.rng.randi_range(0, 2):
-				0: damage_multiplier *= 1.14
-				1:
-					attack_range_multiplier *= 1.12
-					update_attack_range_hud()
-				2: cooldown_multiplier *= 0.88
-		"void_deal":
-			var options := eligible_curses()
-			if discoveries.curses.size() >= 3 or options.is_empty():
-				return
-			player.move_speed *= 0.92
-			discoveries.deals.append(id)
-			record_build_discovery(id)
-			take_cursed_relic(options[run_traits.rng.randi_range(0, options.size() - 1)])
-			return
-		"exchange":
-			abilities.shorten_cooldown(1.15)
-			damage_multiplier *= 1.18
-		"conductor":
-			damage_multiplier *= 0.90
-			upgrade_ultimate(0.16)
-	update_spell_interval()
-	discoveries.deals.append(id)
-	record_build_discovery(id)
-	show_combat_feedback(RunDiscoveries.DEALS[id][0])
-	finish_upgrade_choice()
-
-
-func eligible_curses() -> Array:
-	return RunDiscoveries.CURSES.keys().filter(func(id: String) -> bool:
-		return id not in discoveries.curses and (id != "sacrifice_seal" or abilities.eva == null)
-	)
-
-
-func show_cursed_offer() -> void:
-	var options := eligible_curses()
-	if discoveries.curses.size() >= 3 or options.is_empty():
-		finish_upgrade_choice()
-		return
-	open_choice("Проклятая реликвия", "Дар действует до конца забега. Можно отказаться.")
-	for _index in range(mini(2, options.size())):
-		var id: String = options.pop_at(run_traits.rng.randi_range(0, options.size() - 1))
-		add_choice_card(RunDiscoveries.card(id, RunDiscoveries.CURSES, "Проклятие"), take_cursed_relic.bind(id), Color("#D578A9"))
-	add_choice_card({"id": "back", "name": "Отказаться", "description": "Оставить реликвии нетронутыми."}, finish_upgrade_choice, Color("#998AB5"))
-	reward_grid.get_child(reward_grid.get_child_count() - 1).grab_focus()
-
-
-func take_cursed_relic(id: String) -> void:
-	if not RunDiscoveries.CURSES.has(id) or id in discoveries.curses or discoveries.curses.size() >= 3:
-		return
-	discoveries.curses.append(id)
-	match id:
-		"abyss_heart":
-			damage_multiplier *= 1.65
-			change_build_max_health(player.max_health * 0.70)
-		"broken_hourglass":
-			cooldown_multiplier /= 1.40
-			player.move_speed *= 0.85
-		"cursed_echo":
-			cooldown_multiplier *= 1.20
-		"glass_crown":
-			crit_chance = minf(CombatStats.MAX_CRIT_CHANCE, crit_chance + 0.15)
-			crit_damage = minf(CombatStats.MAX_CRIT_DAMAGE, crit_damage + 0.20)
-			player.incoming_damage_multiplier *= 1.25
-		"sacrifice_seal":
-			if not uses_berserk():
-				abilities.shorten_cooldown(0.70)
-		"abyss_eye":
-			apply_vow_area_upgrade(1.50)
-			cooldown_multiplier *= 1.25
-		"blood_coin":
-			player.healing_multiplier *= 0.70
-		"phantom_chains":
-			change_build_max_health(player.max_health * 0.80)
-			player.dodge_chance = minf(CombatStats.MAX_DODGE_CHANCE, player.dodge_chance + 0.15)
-		"unstable_core":
-			player.incoming_damage_multiplier *= 1.15
-	update_spell_interval()
-	record_build_discovery(id)
-	show_combat_feedback(RunDiscoveries.CURSES[id][0])
-	update_build_hud()
-	finish_upgrade_choice()
-
-
-func change_build_max_health(value: float) -> void:
-	player.max_health = maxf(25.0, value)
-	player.health = minf(player.health, player.max_health)
-	update_health_ui(player.health, player.max_health)
-
-
-func update_discovered_synergies() -> void:
-	for id: String in RunDiscoveries.SYNERGIES:
-		if id in discoveries.synergies:
-			continue
-		var required: Dictionary = RunDiscoveries.SYNERGIES[id][3]
-		if not required.keys().all(func(key: String) -> bool: return run_traits.rank(key) >= required[key]):
-			continue
-		discoveries.synergies.append(id)
-		record_build_discovery(id)
-		show_combat_feedback("Синергия · " + RunDiscoveries.SYNERGIES[id][0])
-	update_build_hud()
-
-
-func show_vow_evolution() -> void:
-	pending_vow_evolution = false
-	open_choice("Эволюция обета", "Выбери специализацию · %s" % RunTraits.ORIGINS[run_traits.origin].name)
-	for id: String in RunEvolutions.VOWS[run_traits.origin]:
-		add_choice_card(RunEvolutions.card(id, "Эволюция обета"), choose_vow_evolution.bind(id), RunTraits.ORIGINS[run_traits.origin].color)
-	reward_grid.get_child(0).grab_focus()
-
-
-func choose_vow_evolution(id: String) -> void:
-	if not evolutions.vow.is_empty() or id not in RunEvolutions.VOWS[run_traits.origin]:
-		return
-	evolutions.vow = id
-	record_build_discovery(id)
-	run_traits.specialization = RunEvolutions.AFFINITY[id]
-	match id:
-		"crusher":
-			crit_chance = minf(CombatStats.MAX_CRIT_CHANCE, crit_chance + 0.06)
-			crit_damage = minf(CombatStats.MAX_CRIT_DAMAGE, crit_damage + 0.15)
-		"energy_lord":
-			if not uses_berserk():
-				upgrade_ultimate(0.16)
-		"resonator":
-			abilities.ultimate_power_scale = 1.15
-		"bastion":
-			player.max_health += 24.0
-			player.restore_health(24.0)
-			player.incoming_damage_multiplier *= 0.90
-		"phantom_guard":
-			player.dodge_chance = minf(CombatStats.MAX_DODGE_CHANCE, player.dodge_chance + 0.09)
-		"sniper":
-			attack_range_multiplier *= 1.12
-			update_attack_range_hud()
-		"space_lord":
-			apply_vow_area_upgrade()
-	update_build_hud()
-	show_combat_feedback(RunEvolutions.DATA[id][0])
-	finish_upgrade_choice()
-
-
-func finish_upgrade_choice() -> void:
-	close_choice()
-	update_discovered_synergies()
-	if pending_boss_reward:
-		pending_boss_reward = false
-		show_boss_reward()
-	elif pending_vow_evolution:
-		show_vow_evolution()
-	elif pending_cursed_offer:
-		pending_cursed_offer = false
-		show_cursed_offer()
-	elif pending_quest_reward:
-		pending_quest_reward = false
-		if not show_quest_reward_cards():
-			check_level_up()
-	else:
-		check_level_up()
-
-
-func create_build_hud(canvas: CanvasLayer) -> void:
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	panel.name = "BuildHUD"
-	panel.offset_left = 12
-	panel.offset_right = 230
-	panel.offset_top = -88
-	panel.offset_bottom = -10
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	use_hud_style(panel)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(panel)
-
-	var content := VBoxContainer.new()
-	panel.add_child(content)
-	build_status = Label.new()
-	build_status.add_theme_font_size_override("font_size", 14)
-	build_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	build_status.add_theme_color_override("font_color", Color("#F7DAA3"))
-	content.add_child(build_status)
-	build_synergy_status = Label.new()
-	build_synergy_status.add_theme_font_size_override("font_size", 14)
-	build_synergy_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	build_synergy_status.add_theme_color_override("font_color", Color("#C6E8FF"))
-	content.add_child(build_synergy_status)
-	chest_status = Label.new()
-	chest_status.add_theme_font_size_override("font_size", 14)
-	chest_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(chest_status)
-	content.add_child(attack_range_label)
-	update_build_hud()
-
-
-func update_build_hud() -> void:
-	build_status.text = "Мощь %d · Темп %d · Стойкость %d" % [
-		build_ranks["power"], build_ranks["tempo"], build_ranks["vitality"],
-	]
-	var active_synergies := PackedStringArray()
-	for synergy in BUILD_SYNERGIES:
-		if has_build_synergy(synergy["first"], synergy["second"]):
-			active_synergies.append(synergy["name"])
-	if not run_traits.origin.is_empty():
-		var origin: Dictionary = RunTraits.ORIGINS[run_traits.origin]
-		active_synergies.insert(0, "Обет · %s" % origin.name)
-	if not evolutions.vow.is_empty():
-		active_synergies.insert(0, RunEvolutions.DATA[evolutions.vow][0])
-	if not evolutions.weapon.is_empty():
-		active_synergies.insert(0, RunEvolutions.DATA[evolutions.weapon][0])
-	for id in discoveries.synergies:
-		active_synergies.append(RunDiscoveries.SYNERGIES[id][0])
-	for id in discoveries.curses:
-		active_synergies.append(RunDiscoveries.CURSES[id][0])
-	for id in discoveries.legacies:
-		active_synergies.append(RunDiscoveries.LEGACIES[id][0])
-	build_synergy_status.visible = not active_synergies.is_empty()
-	build_synergy_status.text = ""
-	build_synergy_status.tooltip_text = ""
-	if not active_synergies.is_empty():
-		build_synergy_status.text = active_synergies[0]
-		if active_synergies.size() > 1:
-			build_synergy_status.text += " · ещё %d" % (active_synergies.size() - 1)
-		build_synergy_status.tooltip_text = "\n".join(active_synergies)
-	if not run_traits.sigils.is_empty():
-		var prefix := "" if build_synergy_status.text.is_empty() else build_synergy_status.text + " · "
-		build_synergy_status.text = "%sПечатей %d" % [prefix, run_traits.sigils.size()]
-		build_synergy_status.visible = true
-	chest_status.text = "Сундук · 2 испытания или босс"
-	if is_instance_valid(build_chest):
-		chest_status.text = "Сундук · %s рядом" % GameSettings.chest_button_hint()
-	elif build_ranks.values().all(func(rank: int) -> bool: return rank >= MAX_BUILD_RANK) and run_traits.available_sigils().is_empty():
-		chest_status.text = "Билд полностью развит"
+		rewards.show_altar_deals()
 
 
 func spawn_experience_magnet(for_test: bool = false) -> void:
@@ -5471,7 +3567,7 @@ func spawn_experience_magnet(for_test: bool = false) -> void:
 		experience_magnet.add_to_group("arena_test_effects")
 	add_child(experience_magnet)
 	magnet_timer.stop()
-	magnet_hint.show()
+	hud.magnet_hint.show()
 
 
 func update_experience_magnet() -> void:
@@ -5482,7 +3578,7 @@ func update_experience_magnet() -> void:
 	if distance > 32.0:
 		var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
 		var index := posmod(roundi(offset.angle() / (TAU / 8.0)), 8)
-		magnet_hint.text = "Магнит %s" % arrows[index]
+		hud.magnet_hint.text = "Магнит %s" % arrows[index]
 		return
 
 	clear_experience_magnet()
@@ -5491,12 +3587,12 @@ func update_experience_magnet() -> void:
 		Achievements.add_stat("magnets")
 	for orb in get_tree().get_nodes_in_group("experience_orbs"):
 		orb.attraction_speed = maxf(orb.attraction_speed, 450.0)
-	magnet_hint.text = "Магнит: сферы летят к тебе"
-	magnet_hint.show()
+	hud.magnet_hint.text = "Магнит: сферы летят к тебе"
+	hud.magnet_hint.show()
 	var hide_timer := get_tree().create_timer(2.2, false)
 	hide_timer.timeout.connect(func() -> void:
 		if not is_instance_valid(experience_magnet):
-			magnet_hint.hide()
+			hud.magnet_hint.hide()
 	)
 
 
@@ -5504,18 +3600,8 @@ func clear_experience_magnet() -> void:
 	if is_instance_valid(experience_magnet):
 		experience_magnet.queue_free()
 	experience_magnet = null
-	magnet_hint.hide()
+	hud.magnet_hint.hide()
 	magnet_timer.stop()
-
-
-func create_magnet_hint(canvas: CanvasLayer) -> void:
-	magnet_hint = Label.new()
-	magnet_hint.add_theme_font_size_override("font_size", 13)
-	magnet_hint.add_theme_color_override("font_color", Color("#FFE3A7"))
-	magnet_hint.add_theme_color_override("font_outline_color", Color("#161222"))
-	magnet_hint.add_theme_constant_override("outline_size", 6)
-	magnet_hint.hide()
-	alert_stack.add_child(magnet_hint)
 
 
 func update_slime_wall() -> void:
@@ -5528,14 +3614,7 @@ func update_slime_wall() -> void:
 			add_child(arena_slime_wall)
 			next_slime_wall = run_seconds + randf_range(100.0, 132.0)
 	var wall := get_tree().get_first_node_in_group("slime_walls") as SlimeWall
-	if wall == null:
-		wall_alert.hide()
-		return
-	var time_left := wall.time_until_player()
-	wall_alert.visible = time_left > -0.45
-	if wall_alert.visible:
-		var timing := "%d с" % ceili(time_left) if time_left > 0.5 else "СЕЙЧАС"
-		wall_alert.text = "%s Волна слаймов · %s\nИщи зелёный просвет" % [direction_hint(-wall.direction), timing]
+	hud.update_wall_alert(wall)
 
 
 func _on_clean_slime_wall() -> void:
@@ -5573,409 +3652,6 @@ func update_camera_shake(delta: float) -> void:
 	camera.offset = Vector2(sin(shake_phase * 93.0), sin(shake_phase * 117.0 + 0.4)) * shake_strength
 
 
-func create_interface() -> void:
-	var canvas := CanvasLayer.new()
-	hud_canvas = canvas
-	add_child(canvas)
-	quest_mage_guide = QuestMageGuide.new()
-	quest_mage_guide.name = "QuestMageGuide"
-	quest_mage_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(quest_mage_guide)
-	quest_mage_guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	alert_stack = VBoxContainer.new()
-	alert_stack.name = "ArenaAlerts"
-	alert_stack.position = Vector2(14, 68)
-	alert_stack.custom_minimum_size.x = 220
-	alert_stack.add_theme_constant_override("separation", 3)
-	alert_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(alert_stack)
-	wall_alert = Label.new()
-	wall_alert.add_theme_font_size_override("font_size", 14)
-	wall_alert.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	wall_alert.add_theme_color_override("font_color", Color("#FFD389"))
-	wall_alert.add_theme_color_override("font_outline_color", Color("#160F19"))
-	wall_alert.add_theme_constant_override("outline_size", 5)
-	wall_alert.hide()
-	alert_stack.add_child(wall_alert)
-	create_ability_hud(canvas)
-	create_magnet_hint(canvas)
-	create_build_hud(canvas)
-	create_objective_hud(canvas)
-	combat_hint = Label.new()
-	combat_hint.add_theme_color_override("font_color", Color("#FFD3B8"))
-	combat_hint.add_theme_font_size_override("font_size", 13)
-	combat_hint.add_theme_constant_override("outline_size", 5)
-	combat_hint.hide()
-	alert_stack.add_child(combat_hint)
-	GameSettings.input_device_changed.connect(update_build_hud)
-	add_child(AimReticle.new())
-
-	notification_panel = PanelContainer.new()
-
-	notification_panel.name = "TrialNotice"
-	notification_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	notification_panel.hide()
-	objective_stack.add_child(notification_panel)
-	use_hud_style(notification_panel, 0.47)
-
-	var notification_layout := VBoxContainer.new()
-	notification_panel.add_child(notification_layout)
-
-	quest_label = Label.new()
-	quest_label.text = ""
-	quest_label.add_theme_font_size_override("font_size", 15)
-	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notification_layout.add_child(quest_label)
-
-	quest_description_label = Label.new()
-	quest_description_label.text = ""
-	quest_description_label.add_theme_font_size_override("font_size", 14)
-	quest_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quest_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notification_layout.add_child(quest_description_label)
-
-	quest_countdown = Label.new()
-	quest_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quest_countdown.add_theme_font_size_override("font_size", 14)
-	quest_countdown.hide()
-	notification_layout.add_child(quest_countdown)
-
-	rift_progress_bar = ProgressBar.new()
-	rift_progress_bar.custom_minimum_size.y = 7
-	rift_progress_bar.max_value = RIFT_SEAL_TIME
-	rift_progress_bar.value = 0.0
-	rift_progress_bar.show_percentage = false
-	rift_progress_bar.visible = false
-	notification_layout.add_child(rift_progress_bar)
-
-	# Кнопка оставлена для возможных тестов, но четвёртое задание её не использует.
-	quest_button = Button.new()
-	quest_button.text = "Завершить тестовое задание"
-	quest_button.visible = false
-	quest_button.pressed.connect(complete_current_quest)
-	notification_layout.add_child(quest_button)
-	GameSettings.use_navigation_focus_style(quest_button)
-
-	event_label = Label.new()
-	event_label.text = "Событие: нет"
-	event_label.add_theme_font_size_override("font_size", 14)
-	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	event_label.add_theme_color_override("font_outline_color", Color("#171327"))
-	event_label.add_theme_constant_override("outline_size", 5)
-	event_row = HBoxContainer.new()
-	event_row.add_theme_constant_override("separation", 6)
-	event_row.hide()
-	alert_stack.add_child(event_row)
-	event_icon = TextureRect.new()
-	event_icon.custom_minimum_size = Vector2(23, 23)
-	event_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	event_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	event_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	event_row.add_child(event_icon)
-	event_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	event_row.add_child(event_label)
-	event_modifier_label = Label.new()
-	event_modifier_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	event_modifier_label.add_theme_font_size_override("font_size", 14)
-	event_modifier_label.add_theme_color_override("font_color", Color("#CEBAFF"))
-	event_modifier_label.add_theme_color_override("font_outline_color", Color("#171327"))
-	event_modifier_label.add_theme_constant_override("outline_size", 5)
-	event_modifier_label.hide()
-	alert_stack.add_child(event_modifier_label)
-
-	reward_progress_label = Label.new()
-	reward_progress_label.text = ""
-	reward_progress_label.add_theme_font_size_override("font_size", 14)
-	reward_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reward_progress_label.visible = false
-	alert_stack.add_child(reward_progress_label)
-
-	reward_progress_bar = ProgressBar.new()
-	reward_progress_bar.custom_minimum_size.y = 6
-	reward_progress_bar.max_value = MASS_KILL_INTERVAL
-	reward_progress_bar.value = 0.0
-	reward_progress_bar.show_percentage = false
-	SealFrame.progress(reward_progress_bar)
-	reward_progress_bar.visible = false
-	alert_stack.add_child(reward_progress_bar)
-
-	# Полноэкранная вспышка для уникальной способности.
-	flash_overlay = ColorRect.new()
-	flash_overlay.color = Color.WHITE
-	flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flash_overlay.visible = false
-	flash_overlay.modulate.a = 0.0
-	flash_overlay.z_index = 100
-	canvas.add_child(flash_overlay)
-
-	var bottom_hud := PanelContainer.new()
-
-	bottom_hud.anchor_left = 0.5
-	bottom_hud.anchor_right = 0.5
-	bottom_hud.anchor_top = 1.0
-	bottom_hud.anchor_bottom = 1.0
-
-	bottom_hud.name = "VitalsHUD"
-	bottom_hud.offset_left = -181
-	bottom_hud.offset_right = 181
-	bottom_hud.offset_top = -66
-	bottom_hud.offset_bottom = -10
-	bottom_hud.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bottom_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bottom_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	use_hud_style(bottom_hud)
-	canvas.add_child(bottom_hud)
-
-	var vitals_row := HBoxContainer.new()
-	vitals_row.add_theme_constant_override("separation", 12)
-	vitals_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_hud.add_child(vitals_row)
-	create_revive_hud(vitals_row)
-	var bottom_layout := VBoxContainer.new()
-	bottom_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom_layout.add_theme_constant_override("separation", 3)
-	bottom_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vitals_row.add_child(bottom_layout)
-	create_potion_hud(vitals_row)
-
-	level_label = Label.new()
-	level_label.text = "Уровень: 1"
-	level_label.add_theme_font_size_override("font_size", 14)
-	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bottom_layout.add_child(level_label)
-
-	health_bar_holder = Control.new()
-	health_bar_holder.custom_minimum_size.y = 19.0
-	health_bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_layout.add_child(health_bar_holder)
-	health_bar = ProgressBar.new()
-	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	health_bar.max_value = player.max_health
-	health_bar.value = player.health
-	health_bar.show_percentage = false
-	health_bar_holder.add_child(health_bar)
-	health_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	SealFrame.progress(health_bar, Color("#6BDD98"))
-	health_fill = health_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
-	health_bar.add_theme_stylebox_override("fill", health_fill)
-	health_values = Label.new()
-	health_values.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	health_values.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	health_values.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	health_values.add_theme_font_size_override("font_size", 14)
-	health_values.add_theme_color_override("font_outline_color", Color("#151224"))
-	health_values.add_theme_constant_override("outline_size", 3)
-	health_bar.add_child(health_values)
-	health_values.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	experience_bar = ProgressBar.new()
-	experience_bar.custom_minimum_size.y = 6
-	experience_bar.show_percentage = false
-	SealFrame.progress(experience_bar, Color("#A779E0"))
-	bottom_layout.add_child(experience_bar)
-
-	update_experience_ui()
-	update_health_ui(player.health, player.max_health)
-
-	modal_layer = CanvasLayer.new()
-	modal_layer.layer = 2
-	modal_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(modal_layer)
-	pause_menu = preload("res://scenes/main_menu/pause_menu.tscn").instantiate()
-	modal_layer.add_child(pause_menu)
-	pause_menu.visibility_changed.connect(update_pause_stats)
-	pause_menu.connect("end_run_requested", end_run_from_pause)
-
-	choice_overlay = ColorRect.new()
-	choice_overlay.name = "ChoiceOverlay"
-	choice_overlay.set_script(RewardShortcuts)
-	choice_overlay.connect("picked", pick_card)
-	GameSettings.input_device_changed.connect(update_reward_hint)
-	choice_overlay.color = Color(0.029, 0.014, 0.060, 0.78)
-	choice_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	choice_overlay.hide()
-	modal_layer.add_child(choice_overlay)
-
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.follow_focus = true
-	choice_overlay.add_child(scroll)
-
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
-
-	var card_panel := PanelContainer.new()
-	var card_back := StyleBoxFlat.new()
-	card_back.bg_color = Color("#100C1E", 0.98)
-	card_back.shadow_color = Color("#08050E", 0.8)
-	card_back.shadow_size = 14
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		card_back.set_content_margin(side, 23)
-	card_panel.add_theme_stylebox_override("panel", card_back)
-	center.add_child(card_panel)
-
-	card_container = VBoxContainer.new()
-	card_container.add_theme_constant_override("separation", 24)
-	card_panel.add_child(card_container)
-	SealFrame.border(card_panel)
-	get_viewport().size_changed.connect(fit_reward_grid)
-	
-	# --------------------------------------------------
-	# ПАНЕЛЬ ТЕСТИРОВАНИЯ ИСПЫТАНИЙ
-	# --------------------------------------------------
-
-	var test_panel := PanelContainer.new()
-	test_panel.name = "ArenaTestPanel"
-	test_panel.position = Vector2(14, 150)
-	test_panel.custom_minimum_size = Vector2(158, 0)
-	_refresh_test_panel(test_panel)
-	GameSettings.settings_saved.connect(_refresh_test_panel.bind(test_panel))
-
-	use_hud_style(test_panel)
-	canvas.add_child(test_panel)
-
-	var test_layout := VBoxContainer.new()
-	test_panel.add_child(test_layout)
-
-	var test_toggle := Button.new()
-	test_toggle.name = "TestPanelToggle"
-	test_toggle.text = "Тесты арены  ▸"
-	test_toggle.tooltip_text = "Развернуть панель тестирования"
-	test_toggle.toggle_mode = true
-	test_toggle.custom_minimum_size.y = 32.0
-	test_layout.add_child(test_toggle)
-	GameSettings.use_navigation_focus_style(test_toggle)
-
-	var test_scroll := ScrollContainer.new()
-	test_scroll.name = "TestPanelBody"
-	test_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	test_scroll.follow_focus = true
-	test_scroll.hide()
-	test_layout.add_child(test_scroll)
-	var test_body := VBoxContainer.new()
-	test_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	test_scroll.add_child(test_body)
-	var testing_notice := Label.new()
-	testing_notice.text = "Запуск теста отключает достижения до конца забега."
-	testing_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	testing_notice.add_theme_font_size_override("font_size", 13)
-	test_body.add_child(testing_notice)
-	var build_panel := canvas.get_node("BuildHUD") as PanelContainer
-	var place_tests := func() -> void:
-		var top := maxf(145.0, alert_stack.position.y + alert_stack.size.y + 9.0)
-		if notification_panel.visible and notification_panel.global_position.x < 330.0:
-			top = maxf(top, notification_panel.global_position.y + notification_panel.size.y + 9.0)
-		var bottom := build_panel.position.y - 8.0
-		test_panel.position.y = minf(top, maxf(0.0, bottom - 70.0))
-		var remaining := maxf(22.0, bottom - test_panel.position.y - 52.0)
-		test_scroll.custom_minimum_size = Vector2(277.0, minf(remaining, test_body.get_combined_minimum_size().y))
-		test_panel.call_deferred("reset_size")
-	alert_stack.resized.connect(place_tests, CONNECT_DEFERRED)
-	build_panel.resized.connect(place_tests, CONNECT_DEFERRED)
-	notification_panel.resized.connect(place_tests, CONNECT_DEFERRED)
-	notification_panel.visibility_changed.connect(place_tests, CONNECT_DEFERRED)
-	get_viewport().size_changed.connect(place_tests, CONNECT_DEFERRED)
-	place_tests.call_deferred()
-	test_toggle.toggled.connect(func(expanded: bool) -> void:
-		test_scroll.visible = expanded
-		test_toggle.text = "Тесты арены  ▾" if expanded else "Тесты арены  ▸"
-		test_toggle.tooltip_text = "Свернуть панель тестирования" if expanded else "Развернуть панель тестирования"
-		place_tests.call_deferred()
-	)
-
-	var test_grid := GridContainer.new()
-	test_grid.columns = 2
-	test_grid.add_theme_constant_override("h_separation", 7)
-	test_grid.add_theme_constant_override("v_separation", 6)
-	test_body.add_child(test_grid)
-	var actions := {
-		"Тест: Портал": start_test_quest.bind(0),
-		"Тест: Кристаллы": start_test_quest.bind(1),
-		"Тест: Маги": start_test_quest.bind(2),
-		"Тест: Шторм": start_test_quest.bind(3),
-		ArenaBoss.FORGE_NAME: start_test_boss.bind(0),
-		ArenaBoss.ECLIPSE_NAME: start_test_boss.bind(1),
-		"Волна слаймов": test_slime_wave,
-		"Залп метеоритов": test_meteor_volley,
-		"Магнит и сферы": test_experience_magnet,
-		"Огненный шар": test_fireball,
-		"Арканная вспышка": test_arcane_flash,
-	}
-	for label in actions:
-		var button := Button.new()
-		button.text = label
-		button.custom_minimum_size = Vector2(119, 27)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 13)
-		button.pressed.connect(_run_arena_test.bind(actions[label]))
-		test_grid.add_child(button)
-		GameSettings.use_navigation_focus_style(button)
-
-	var stop_test_button := Button.new()
-	stop_test_button.text = "Остановить тест"
-	stop_test_button.custom_minimum_size.y = 28
-	stop_test_button.add_theme_font_size_override("font_size", 13)
-	stop_test_button.pressed.connect(_run_arena_test.bind(stop_test_encounter))
-	test_body.add_child(stop_test_button)
-	GameSettings.use_navigation_focus_style(stop_test_button)
-	test_status = Label.new()
-	test_status.add_theme_font_size_override("font_size", 12)
-	test_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	test_body.add_child(test_status)
-	create_event_debug_controls(test_body)
-	create_build_debug_controls(test_body)
-	create_boss_attack_controls(test_body)
-	create_performance_controls(test_body)
-	test_body.minimum_size_changed.connect(place_tests, CONNECT_DEFERRED)
-
-
-func _refresh_test_panel(panel: Control) -> void:
-	panel.visible = GameSettings.values["trial_panel"] and not tutorial_run
-
-
-func create_boss_attack_controls(body: VBoxContainer) -> void:
-	var chooser := OptionButton.new()
-	chooser.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	chooser.add_item("Боссы · отдельные атаки")
-	var attacks := [
-		["Кузня · Пепельный обстрел", "Кузня · Кузнечный удар", "Кузня · Магматический разлом",
-			"Кузня · Волна жара", "Кузня · Извержение", "Кузня · Поток пламени", "Кузня · Перегрев"],
-		["Ткачиха · скачок и луч", "Ткачиха · кольцо и всплески", "Ткачиха · перекрёстные лучи", "Ткачиха · паутина арены"],
-	]
-	for boss_index in range(attacks.size()):
-		for pattern in range(attacks[boss_index].size()):
-			chooser.add_item(attacks[boss_index][pattern], boss_index * 16 + pattern)
-	body.add_child(chooser)
-
-	var setup := HBoxContainer.new()
-	body.add_child(setup)
-	var range_pick := OptionButton.new()
-	range_pick.add_item("Как спавн")
-	range_pick.add_item("Близко", 150)
-	range_pick.add_item("Средне", 290)
-	range_pick.add_item("Далеко", 520)
-	setup.add_child(range_pick)
-	var phase := CheckButton.new()
-	phase.text = "½ HP"
-	setup.add_child(phase)
-	var geometry := CheckButton.new()
-	geometry.text = "Хитбоксы"
-	body.add_child(geometry)
-
-	chooser.item_selected.connect(func(selection: int) -> void:
-		var id := chooser.get_item_id(selection)
-		chooser.select(0)
-		if selection > 0:
-			var distance := 0 if range_pick.selected == 0 else range_pick.get_selected_id()
-			_run_arena_test(start_test_boss_attack.bind(id >> 4, id % 16, phase.button_pressed, geometry.button_pressed, distance))
-	)
-
-
 func start_test_boss_attack(boss_index: int, pattern: int, half_health := false, show_geometry := false, distance := 0) -> bool:
 	var special_index := 6 if boss_index == 0 else 3
 	if pattern < 0 or pattern > special_index or not start_test_boss(boss_index):
@@ -5999,20 +3675,6 @@ func start_test_boss_attack(boss_index: int, pattern: int, half_health := false,
 	return true
 
 
-func create_performance_controls(body: VBoxContainer) -> void:
-	var chooser := OptionButton.new()
-	chooser.add_item("Нагрузка · выбери число врагов")
-	for count in [100, 250, 500]:
-		chooser.add_item("%d врагов · 6 с замера" % count, count)
-	body.add_child(chooser)
-	chooser.item_selected.connect(func(index: int) -> void:
-		var count := chooser.get_item_id(index)
-		chooser.select(0)
-		if index > 0:
-			_run_arena_test(start_performance_test.bind(count))
-	)
-
-
 func start_performance_test(count: int) -> bool:
 	if is_instance_valid(get_node_or_null("ArenaProfile")) or quest_active or is_instance_valid(active_boss):
 		return false
@@ -6024,40 +3686,6 @@ func start_performance_test(count: int) -> bool:
 	return true
 
 
-func create_build_debug_controls(body: VBoxContainer) -> void:
-	var chooser := OptionButton.new()
-	chooser.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	chooser.custom_minimum_size.x = 240.0
-	chooser.add_item("Билды · выбери действие")
-	var actions: Array = [["Пересчитать и показать билд", "inspect", ""],
-		["Сбросить временные эффекты", "clear", ""], ["Открыть галерею иконок", "gallery", ""]]
-	for id: String in RunTraits.ORIGINS:
-		actions.append(["Обет · " + RunTraits.ORIGINS[id].name, "origin", id])
-	for id: String in RunTraits.CARD_DATA:
-		actions.append(["Улучшение · " + id, "card", id])
-	for id: String in RunEvolutions.DATA:
-		actions.append([RunEvolutions.DATA[id][0], "evolution", id])
-	for id: String in RunDiscoveries.SYNERGIES:
-		actions.append([RunDiscoveries.SYNERGIES[id][0], "synergy", id])
-	for id: String in RunDiscoveries.CURSES:
-		actions.append([RunDiscoveries.CURSES[id][0], "curse", id])
-	for id: String in RunDiscoveries.ELITES:
-		actions.append([RunDiscoveries.ELITES[id][0], "elite", id])
-	for id: String in RunDiscoveries.LEGACIES:
-		actions.append([RunDiscoveries.LEGACIES[id][0], "legacy", id])
-	actions.append(["Создать алтарь", "altar", ""])
-	actions.append(["Создать проклятый сундук", "cache", ""])
-	for entry: Array in actions:
-		chooser.add_item(entry[0])
-	body.add_child(chooser)
-	chooser.item_selected.connect(func(index: int) -> void:
-		chooser.select(0)
-		if index > 0:
-			var row: Array = actions[index - 1]
-			_run_arena_test(apply_build_debug.bind(row[1], row[2]))
-	)
-
-
 func apply_build_debug(action: String, id: String) -> bool:
 	if player.is_dead or run_results_open or choice_overlay.visible:
 		return false
@@ -6067,12 +3695,12 @@ func apply_build_debug(action: String, id: String) -> bool:
 			if not run_traits.origin.is_empty():
 				test_status.text = "Для нового обета начни новый забег."
 				return false
-			choose_origin(id)
+			rewards.choose_origin(id)
 		"card":
-			choose_upgrade(id, 10)
+			rewards.choose_upgrade(id, 10)
 		"evolution":
 			if RunEvolutions.VOWS.get(run_traits.origin, []).has(id) and evolutions.vow.is_empty():
-				choose_vow_evolution(id)
+				rewards.choose_vow_evolution(id)
 			elif RunEvolutions.SPELLS.get(abilities.kind, {}).has(id):
 				evolutions.weapon = id
 			else:
@@ -6082,11 +3710,11 @@ func apply_build_debug(action: String, id: String) -> bool:
 			if not discoveries.synergies.has(id):
 				discoveries.synergies.append(id)
 		"curse":
-			take_cursed_relic(id)
+			rewards.take_cursed_relic(id)
 		"elite":
 			spawn_champion(arena.free_point(Rect2(-500, -340, 1000, 680), player.global_position, 145.0, 35.0), 0.0, true, id)
 		"legacy":
-			choose_boss_relic(id)
+			rewards.choose_boss_relic(id)
 		"altar":
 			return start_test_event(ArenaEventDirector.Kind.ALTAR, false, 0)
 		"cache":
@@ -6101,102 +3729,11 @@ func apply_build_debug(action: String, id: String) -> bool:
 			var requirements := PackedStringArray()
 			for spell in offers:
 				requirements.append("%s %s" % [RunEvolutions.DATA[spell][0], offers[spell]])
-			test_status.text = "%s\nРанги: %s\nЭволюции: %s" % [build_summary(), run_traits.purchases, " · ".join(requirements)]
+			test_status.text = "%s\nРанги: %s\nЭволюции: %s" % [hud.build_summary(), run_traits.purchases, " · ".join(requirements)]
 		"gallery":
-			open_build_gallery()
-	update_build_hud()
+			hud.open_build_gallery()
+	hud.update_build_hud()
 	return true
-
-
-func open_build_gallery() -> void:
-	var window := AcceptDialog.new()
-	window.title = "Библиотека артов"
-	window.process_mode = Node.PROCESS_MODE_ALWAYS
-	window.exclusive = true
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(682, 440)
-	var grid := GridContainer.new()
-	grid.columns = 8
-	scroll.add_child(grid)
-	window.add_child(scroll)
-	for index in range(64):
-		for width in [32, 48]:
-			var icon := TextureRect.new()
-			icon.texture = BuildArt.tile(index)
-			icon.custom_minimum_size = Vector2(width, width)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			grid.add_child(icon)
-	add_child(window)
-	get_tree().paused = true
-	window.popup_centered()
-	var dismiss := func() -> void:
-		get_tree().paused = false
-		window.queue_free()
-	window.confirmed.connect(dismiss)
-	window.canceled.connect(dismiss)
-
-
-func create_event_debug_controls(body: VBoxContainer) -> void:
-	var chooser := OptionButton.new()
-	chooser.add_theme_font_size_override("font_size", 12)
-	for row in ArenaEventDirector.EVENTS:
-		chooser.add_item(row[0])
-	chooser.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	body.add_child(chooser)
-	var seed_row := HBoxContainer.new()
-	body.add_child(seed_row)
-	var fixed_seed := CheckBox.new()
-	fixed_seed.text = "Фикс. сид"
-	seed_row.add_child(fixed_seed)
-	var seed_field := SpinBox.new()
-	seed_field.min_value = 0.0
-	seed_field.max_value = 2147483647.0
-	seed_field.value = 42.0
-	seed_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	seed_row.add_child(seed_field)
-	var launch := Button.new()
-	launch.text = "Запустить событие"
-	launch.pressed.connect(func() -> void:
-		_run_arena_test(start_test_event.bind(chooser.selected, fixed_seed.button_pressed, int(seed_field.value))))
-	body.add_child(launch)
-	var weights := Button.new()
-	weights.text = "Веса и ограничения"
-	weights.pressed.connect(show_event_debug_weights)
-	body.add_child(weights)
-	for button in [chooser, fixed_seed, launch, weights]:
-		GameSettings.use_navigation_focus_style(button)
-
-
-func show_event_debug_weights() -> void:
-	var rows := event_director.inspect_weights(event_context())
-	var lines := PackedStringArray()
-	for row in rows:
-		var data: Array = ArenaEventDirector.EVENTS[row.kind]
-		var availability: String = "%.2f" % row.weight if row.reason.is_empty() else row.reason
-		lines.append("%s · %s · %s" % [data[0], ArenaEventDirector.RARITIES[data[4]], availability])
-	var window := AcceptDialog.new()
-	window.title = "Генератор событий"
-	window.borderless = true
-	window.ok_button_text = "Закрыть"
-	window.dialog_text = "ГЕНЕРАТОР СОБЫТИЙ\n\n" + "\n".join(lines)
-	var dialog_theme := Theme.new()
-	var surface := StyleBoxFlat.new()
-	surface.bg_color = Color("#151024", 0.98)
-	surface.border_color = Color("#9272BE")
-	surface.set_border_width_all(1)
-	surface.content_margin_left = 21.0
-	surface.content_margin_right = 21.0
-	surface.content_margin_top = 14.0
-	surface.content_margin_bottom = 12.0
-	dialog_theme.set_stylebox(&"panel", &"AcceptDialog", surface)
-	window.theme = dialog_theme
-	window.confirmed.connect(window.queue_free)
-	window.canceled.connect(window.queue_free)
-	add_child(window)
-	SealFrame.dress(window.get_ok_button(), SealFrame.VIOLET, false, true)
-	window.popup_centered()
-
 
 
 # --------------------------------------------------

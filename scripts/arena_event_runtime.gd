@@ -200,7 +200,7 @@ func collect_cache(game) -> void:
 		0:
 			if game.potion_inventory < game.POTION_LIMIT:
 				game.potion_inventory += 1
-				game.refresh_potion_hud()
+				game.hud.refresh_potion_hud()
 			else:
 				game.add_experience(reward)
 		1:
