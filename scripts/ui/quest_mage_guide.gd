@@ -53,8 +53,11 @@ func _draw() -> void:
 		var direction: Vector2 = target["direction"]
 		var school := clampi(target["school"], 0, COLORS.size() - 1)
 		var tint: Color = COLORS[school]
-		draw_circle(point, 18.0, Color("#171023", 0.89), true, -1.0, true)
-		draw_arc(point, 17.4, 0.0, TAU, 32, Color(tint, 0.83), 1.6, true)
+		point = point.round()
+		draw_rect(Rect2(point - Vector2(18, 18), Vector2(36, 36)), Color("#171023", 0.89))
+		draw_rect(Rect2(point - Vector2(18, 18), Vector2(36, 36)), tint, false, 2)
+		for corner in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
+			draw_rect(Rect2(point + corner * 16 - Vector2(2, 2), Vector2(4, 4)), tint.lightened(0.46))
 		var lean := direction.orthogonal() * 6.0
 		var base := point + direction * 14.0
 		draw_colored_polygon(PackedVector2Array([base + lean, point + direction * 26.0, base - lean]), tint)

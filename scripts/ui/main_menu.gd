@@ -25,13 +25,16 @@ func _ready() -> void:
 
 	var menu: VBoxContainer = $Center/MenuContainer
 	var title: Label = menu.get_node("TitleLabel")
-	title.add_theme_color_override("font_shadow_color", Color("#AA5CFB", 0.85))
+	var inscription := ShaderMaterial.new()
+	inscription.shader = preload("res://resources/seal_inscription.gdshader")
+	title.material = inscription
+	title.add_theme_color_override("font_shadow_color", Color("#693F9E", 0.85))
 	SealFrame.ornament(menu)
 	menu.move_child(menu.get_child(-1), 1)
 
 	%AboutButton.pressed.connect(GameSettings.open_overlay.bind(self, $Center, %AboutButton, "res://scenes/main_menu/about_menu.tscn"))
 	var buttons := [play_button, character_button, %CodexButton, %AchievementsButton, %MasteryButton, settings_button, %AboutButton, exit_button]
-	var icons := ["play", "character", "book", "achievement", "mastery", "settings", "book", "exit"]
+	var icons := ["play", "character", "book", "achievement", "mastery", "settings", "quill", "exit"]
 	for index in range(buttons.size()):
 		var button: Button = buttons[index]
 		SealFrame.dress(button, Color("#D695FF"), button == play_button, true, SealIcons.menu(icons[index]))
@@ -39,6 +42,7 @@ func _ready() -> void:
 		button.focus_neighbor_bottom = button.get_path_to(buttons[(index + 1) % buttons.size()])
 	var build_label := Label.new()
 	build_label.name = "BuildVersion"
+	$Center.visibility_changed.connect(func() -> void: build_label.visible = $Center.visible)
 	build_label.text = "Версия %s" % ProjectSettings.get_setting("application/config/version")
 	build_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	build_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

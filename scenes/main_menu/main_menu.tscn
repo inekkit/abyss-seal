@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://art/branding/eclipse-sanctuary.png" id="2_art"]
-[ext_resource type="SystemFont" path="res://resources/seal_title_font.tres" id="3_font"]
+[ext_resource type="FontVariation" path="res://resources/seal_title_font.tres" id="3_font"]
 [ext_resource type="Shader" path="res://resources/eclipse_sanctuary.gdshader" id="4_animation"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sanctuary"]
@@ -54,8 +54,8 @@ theme_override_colors/font_shadow_color = Color(0.13, 0.02, 0.21, 0.95)
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.28, 0.80)
-theme_override_font_sizes/font_size = 67
-theme_override_constants/line_spacing = -10
+theme_override_font_sizes/font_size = 78
+theme_override_constants/line_spacing = -12
 text = "ПЕЧАТЬ\nБЕЗДНЫ"
 horizontal_alignment = 1
 
@@ -64,7 +64,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 55)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 26
 text = "ИГРАТЬ"
 
 [node name="CharacterButton" type="Button" parent="Center/MenuContainer"]
@@ -72,7 +72,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "ПЕРСОНАЖ"
 
 [node name="CodexButton" type="Button" parent="Center/MenuContainer"]
@@ -80,7 +80,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "КОДЕКС"
 
 [node name="AchievementsButton" type="Button" parent="Center/MenuContainer"]
@@ -88,7 +88,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "ДОСТИЖЕНИЯ"
 
 [node name="MasteryButton" type="Button" parent="Center/MenuContainer"]
@@ -96,7 +96,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "ОБЩАЯ ПРОКАЧКА"
 
 [node name="SettingsButton" type="Button" parent="Center/MenuContainer"]
@@ -104,7 +104,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "НАСТРОЙКИ"
 
 [node name="AboutButton" type="Button" parent="Center/MenuContainer"]
@@ -112,7 +112,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "ОБ ИГРЕ"
 
 [node name="ExitButton" type="Button" parent="Center/MenuContainer"]
@@ -120,5 +120,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(352, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "ВЫХОД"

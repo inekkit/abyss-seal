@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/defeat_menu.gd" id="1"]
-[ext_resource type="SystemFont" path="res://resources/seal_title_font.tres" id="2_seal"]
+[ext_resource type="FontVariation" path="res://resources/seal_title_font.tres" id="2_seal"]
 
 [node name="DefeatMenu" type="ColorRect"]
 process_mode = 3

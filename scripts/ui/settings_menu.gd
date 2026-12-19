@@ -52,13 +52,13 @@ func _ready() -> void:
 	var actions := {%Defaults: "retry", %Apply: "ability", %Back: "back"}
 	for button: Button in actions:
 		button.icon = SealIcons.menu(actions[button])
-		button.add_theme_constant_override("icon_max_width", 22)
-		button.add_theme_font_size_override("font_size", 14)
+		button.add_theme_constant_override("icon_max_width", 18)
+		button.add_theme_font_size_override("font_size", 16)
 		SealFrame.dress(button, Color("#DAB1FA") if button == %Apply else SealFrame.VIOLET, button == %Apply, true)
 	for option in [fullscreen, aim, hit_effects]:
 		style_option(option)
 	reset_button.pressed.connect(_confirm_reset)
-	reset_button.add_theme_font_size_override("font_size", 13)
+	reset_button.add_theme_font_size_override("font_size", 15)
 	SealFrame.dress(reset_button, Color("#C98AA8"), false, true)
 	fullscreen.grab_focus()
 
@@ -66,7 +66,7 @@ func _ready() -> void:
 func build_layout(aiming_label: Label, hit_label: Label) -> void:
 	var panel := $Scroll/Center/Panel as PanelContainer
 	SealFrame.dialog(panel, Color("#D2A2EE"))
-	panel.custom_minimum_size.x = 780.0
+	panel.custom_minimum_size.x = 840.0
 	var content := $Scroll/Center/Panel/Content as VBoxContainer
 	content.add_theme_constant_override("separation", 12)
 	SealFrame.ornament(content)
@@ -78,7 +78,7 @@ func build_layout(aiming_label: Label, hit_label: Label) -> void:
 	content.add_child(columns)
 	content.move_child(columns, options.get_index())
 
-	var display := make_section(columns, "Экран", "overview", Color("#C69DF1"))
+	var display := make_section(columns, "Экран", "screen", Color("#C69DF1"))
 	move_row(display, options.get_node("FullscreenLabel"), fullscreen)
 	move_row(display, hit_label, hit_effects, true)
 
@@ -101,7 +101,7 @@ func build_layout(aiming_label: Label, hit_label: Label) -> void:
 		mode.add_child(tutorial)
 		SealFrame.dress(tutorial, Color("#BDA3E9"), false, true)
 		tutorial.pressed.connect(GameSettings.start_tutorial)
-	var sound := make_section(content, "Звук", "settings", Color("#C69DF1"))
+	var sound := make_section(content, "Звук", "sound", Color("#C69DF1"))
 	content.move_child(sound.get_parent(), options.get_index())
 	var sliders := HBoxContainer.new()
 	sliders.add_theme_constant_override("separation", 18)
@@ -111,6 +111,9 @@ func build_layout(aiming_label: Label, hit_label: Label) -> void:
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sliders.add_child(column)
 		var slider := HSlider.new()
+		slider.add_theme_icon_override("grabber", SealIcons.menu("diamond"))
+		slider.add_theme_icon_override("grabber_highlight", SealIcons.menu("ability"))
+		slider.texture_filter = TEXTURE_FILTER_NEAREST
 		slider.min_value = 0
 		slider.max_value = 100
 		slider.step = 1
@@ -148,8 +151,7 @@ func make_section(parent: Container, title: String, icon: String, accent: Color)
 	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var surface := StyleBoxFlat.new()
 	surface.bg_color = Color("#1C142B", 0.94)
-	surface.set_corner_radius_all(9)
-	surface.set_border_width_all(1)
+	surface.set_border_width_all(2)
 	surface.border_color = Color(accent, 0.33)
 	surface.content_margin_left = 15.0
 	surface.content_margin_right = 15.0
@@ -157,6 +159,7 @@ func make_section(parent: Container, title: String, icon: String, accent: Color)
 	surface.content_margin_bottom = 12.0
 	section.add_theme_stylebox_override("panel", surface)
 	parent.add_child(section)
+	SealFrame.border(section, Color(accent, 0.63), true)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 5)
 	section.add_child(content)
@@ -193,7 +196,7 @@ func move_row(parent: VBoxContainer, label: Label, field: BaseButton, stacked :=
 	parent.add_child(row)
 	label.reparent(row)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_color", Color("#EFE4F9"))
 	field.reparent(row)
 	field.accessibility_name = label.text
@@ -201,11 +204,11 @@ func move_row(parent: VBoxContainer, label: Label, field: BaseButton, stacked :=
 
 
 func style_option(option: OptionButton) -> void:
+	option.texture_filter = TEXTURE_FILTER_NEAREST
 	for state in [&"normal", &"hover", &"pressed", &"focus"]:
 		var surface := StyleBoxFlat.new()
 		surface.bg_color = Color("#251938") if state == &"normal" else Color("#39264C")
-		surface.set_corner_radius_all(6)
-		surface.set_border_width_all(1)
+		surface.set_border_width_all(2)
 		surface.border_color = Color("#795992") if state == &"normal" else Color("#D3A4F4")
 		surface.content_margin_left = 10.0
 		surface.content_margin_right = 10.0
@@ -214,21 +217,20 @@ func style_option(option: OptionButton) -> void:
 		if state == &"focus":
 			surface.draw_center = false
 		option.add_theme_stylebox_override(state, surface)
-	option.add_theme_font_size_override("font_size", 14)
+	option.add_theme_font_size_override("font_size", 16)
 	option.add_theme_color_override("font_color", Color("#F1E7FA"))
 	GameSettings.use_navigation_focus_style(option)
 	var popup := option.get_popup()
 	var menu := StyleBoxFlat.new()
 	menu.bg_color = Color("#231730")
 	menu.border_color = Color("#8C66AB")
-	menu.set_border_width_all(1)
-	menu.set_corner_radius_all(7)
+	menu.set_border_width_all(2)
 	menu.content_margin_left = 7.0
 	menu.content_margin_right = 7.0
 	menu.content_margin_top = 6.0
 	menu.content_margin_bottom = 6.0
 	popup.add_theme_stylebox_override("panel", menu)
-	popup.add_theme_font_size_override("font_size", 14)
+	popup.add_theme_font_size_override("font_size", 16)
 
 
 func style_switches() -> void:
@@ -247,23 +249,15 @@ func style_switches() -> void:
 
 func make_switch_icon(enabled: bool) -> ImageTexture:
 	var image := Image.create_empty(44, 22, false, Image.FORMAT_RGBA8)
-	var knob := Vector2(33.0 if enabled else 11.0, 11.0)
-	var track_top := Color("#8C5FB6") if enabled else Color("#3B2B4C")
-	var track_base := Color("#59357D") if enabled else Color("#21192E")
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			var at := Vector2(x + 0.5, y + 0.5)
-			var spine := Vector2(clampf(at.x, 11.0, 33.0), 11.0)
-			var edge := at.distance_to(spine)
-			var alpha := 1.0 - smoothstep(8.8, 10.0, edge)
-			if alpha <= 0.0:
-				continue
-			var color := track_top.lerp(track_base, clampf((at.y - 2.0) / 18.0, 0.0, 1.0))
-			color = color.lerp(track_top.lightened(0.26), smoothstep(7.5, 9.3, edge))
-			var disk := 1.0 - smoothstep(5.9, 7.0, at.distance_to(knob))
-			var highlight := Color("#F9E7FF") if enabled else Color("#AC98BD")
-			color = color.lerp(highlight, disk)
-			image.set_pixel(x, y, Color(color, alpha))
+	var x := 24 if enabled else 2
+	image.fill_rect(Rect2i(0, 2, 44, 18), Color("#080818"))
+	image.fill_rect(Rect2i(2, 4, 40, 14), Color("#6F53AC") if enabled else Color("#40354F"))
+	image.fill_rect(Rect2i(4, 6, 36, 2), Color("#201833"))
+	image.fill_rect(Rect2i(x, 0, 18, 22), Color("#15112A"))
+	image.fill_rect(Rect2i(x+2, 2, 14, 18), Color("#A676D6") if enabled else Color("#655777"))
+	image.fill_rect(Rect2i(x+2, 2, 14, 14), Color("#FFE1A8") if enabled else Color("#BCB1CF"))
+	image.fill_rect(Rect2i(x+2, 2, 14, 2), Color("#FFF8F5"))
+	image.fill_rect(Rect2i(x+8, 6, 2, 6), Color("#7A526E"))
 	return ImageTexture.create_from_image(image)
 
 

@@ -721,7 +721,7 @@ func create_potion_hud(row: HBoxContainer) -> void:
 	contents.add_child(potion_count)
 	potion_hint = Label.new()
 	potion_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	potion_hint.add_theme_font_size_override("font_size", 11)
+	potion_hint.add_theme_font_size_override("font_size", 14)
 	potion_hint.add_theme_color_override("font_color", Color("#E8A5B5"))
 	potion_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stock.add_child(potion_hint)
@@ -913,6 +913,7 @@ func update_health_ui(current_health: float, maximum_health: float) -> void:
 		health_color_tween.kill()
 	if health_target_color == Color.TRANSPARENT or current_health <= 0.0:
 		health_fill.bg_color = color
+		health_fill.border_color = color.lightened(0.42)
 	else:
 		health_color_tween = create_tween()
 		health_color_tween.tween_property(health_fill, "bg_color", color, 0.23)
@@ -2500,7 +2501,7 @@ func open_choice(title: String, description: String) -> void:
 	reward_grid = HFlowContainer.new()
 	reward_grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	reward_grid.add_theme_constant_override("h_separation", 24)
-	reward_grid.add_theme_constant_override("v_separation", 12)
+	reward_grid.add_theme_constant_override("v_separation", 26)
 	card_container.add_child(reward_grid)
 	reward_hint_label = Label.new()
 	reward_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2573,6 +2574,7 @@ func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> voi
 
 	var icon := TextureRect.new()
 	icon.name = "ChoiceIcon"
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.texture = EventArt.icon(19) if choice.id == "trial_dodge" else BuildArt.icon(choice.id)
 	if icon.texture == null:
 		icon.texture = SealIcons.reward(choice.get("icon_key", choice.get("id", "")), choice.get("icon_fallback", 12))
@@ -2605,7 +2607,6 @@ func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> voi
 		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var badge_style := StyleBoxFlat.new()
 		badge_style.bg_color = Color(accent.darkened(0.55), 0.46)
-		badge_style.set_corner_radius_all(8)
 		badge_style.set_border_width_all(1)
 		badge_style.border_color = Color(accent, 0.48)
 		badge_style.content_margin_left = 12
@@ -2615,7 +2616,7 @@ func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> voi
 		var rarity := Label.new()
 		rarity.text = choice["rarity"]
 		rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rarity.add_theme_font_size_override("font_size", 13)
+		rarity.add_theme_font_size_override("font_size", 14)
 		rarity.add_theme_color_override("font_color", accent.lightened(0.26))
 		badge.add_child(rarity)
 
@@ -2624,7 +2625,7 @@ func add_choice_card(choice: Dictionary, action: Callable, accent: Color) -> voi
 		affinity.name = "OriginSynergy"
 		affinity.text = "Синергия обета"
 		affinity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		affinity.add_theme_font_size_override("font_size", 11)
+		affinity.add_theme_font_size_override("font_size", 14)
 		var vow_color: Color = RunTraits.ORIGINS[run_traits.origin].color
 		affinity.add_theme_color_override("font_color", vow_color)
 		text_column.add_child(affinity)
@@ -3836,7 +3837,7 @@ func create_objective_hud(canvas: CanvasLayer) -> void:
 	objective_status = Label.new()
 	objective_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	objective_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	objective_status.add_theme_font_size_override("font_size", 13)
+	objective_status.add_theme_font_size_override("font_size", 14)
 	objective_status.add_theme_color_override("font_color", Color("#F7E6D5"))
 	layout.add_child(objective_status)
 
@@ -4058,13 +4059,14 @@ func cast_vow_pulse(at: Vector2, radius: float, strength: float, push: float, ex
 
 func use_hud_style(panel: PanelContainer, opacity: float = 0.40) -> void:
 	var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	style.bg_color.a = opacity
+	style.bg_color.a = minf(opacity + 0.09, 1.0)
 	style.border_color.a = 0.48
 	style.content_margin_left = 10.0
 	style.content_margin_right = 10.0
 	style.content_margin_top = 7.0
 	style.content_margin_bottom = 7.0
 	panel.add_theme_stylebox_override("panel", style)
+	SealFrame.border(panel, Color("#C7A0F2", 0.72), true)
 
 
 func start_test_quest(quest_index: int) -> bool:
@@ -4814,7 +4816,7 @@ func create_ability_hud(canvas: CanvasLayer) -> void:
 
 	ability_status = Label.new()
 	ability_status.name = "AbilityStatus"
-	ability_status.add_theme_font_size_override("font_size", 13)
+	ability_status.add_theme_font_size_override("font_size", 14)
 	ability_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(ability_status)
 
@@ -4825,7 +4827,7 @@ func create_ability_hud(canvas: CanvasLayer) -> void:
 	content.add_child(ability_progress)
 	SealFrame.progress(ability_progress, abilities.profile["color"])
 	attack_range_label = Label.new()
-	attack_range_label.add_theme_font_size_override("font_size", 12)
+	attack_range_label.add_theme_font_size_override("font_size", 14)
 	attack_range_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	update_attack_range_hud()
 	update_ability_hud(0.0)
@@ -5389,17 +5391,17 @@ func create_build_hud(canvas: CanvasLayer) -> void:
 	var content := VBoxContainer.new()
 	panel.add_child(content)
 	build_status = Label.new()
-	build_status.add_theme_font_size_override("font_size", 13)
+	build_status.add_theme_font_size_override("font_size", 14)
 	build_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	build_status.add_theme_color_override("font_color", Color("#F7DAA3"))
 	content.add_child(build_status)
 	build_synergy_status = Label.new()
-	build_synergy_status.add_theme_font_size_override("font_size", 12)
+	build_synergy_status.add_theme_font_size_override("font_size", 14)
 	build_synergy_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	build_synergy_status.add_theme_color_override("font_color", Color("#C6E8FF"))
 	content.add_child(build_synergy_status)
 	chest_status = Label.new()
-	chest_status.add_theme_font_size_override("font_size", 12)
+	chest_status.add_theme_font_size_override("font_size", 14)
 	chest_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(chest_status)
 	content.add_child(attack_range_label)
@@ -5628,7 +5630,7 @@ func create_interface() -> void:
 
 	quest_description_label = Label.new()
 	quest_description_label.text = ""
-	quest_description_label.add_theme_font_size_override("font_size", 13)
+	quest_description_label.add_theme_font_size_override("font_size", 14)
 	quest_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quest_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notification_layout.add_child(quest_description_label)
@@ -5657,7 +5659,7 @@ func create_interface() -> void:
 
 	event_label = Label.new()
 	event_label.text = "Событие: нет"
-	event_label.add_theme_font_size_override("font_size", 13)
+	event_label.add_theme_font_size_override("font_size", 14)
 	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	event_label.add_theme_color_override("font_outline_color", Color("#171327"))
 	event_label.add_theme_constant_override("outline_size", 5)
@@ -5675,7 +5677,7 @@ func create_interface() -> void:
 	event_row.add_child(event_label)
 	event_modifier_label = Label.new()
 	event_modifier_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	event_modifier_label.add_theme_font_size_override("font_size", 13)
+	event_modifier_label.add_theme_font_size_override("font_size", 14)
 	event_modifier_label.add_theme_color_override("font_color", Color("#CEBAFF"))
 	event_modifier_label.add_theme_color_override("font_outline_color", Color("#171327"))
 	event_modifier_label.add_theme_constant_override("outline_size", 5)
@@ -5684,7 +5686,7 @@ func create_interface() -> void:
 
 	reward_progress_label = Label.new()
 	reward_progress_label.text = ""
-	reward_progress_label.add_theme_font_size_override("font_size", 12)
+	reward_progress_label.add_theme_font_size_override("font_size", 14)
 	reward_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reward_progress_label.visible = false
 	alert_stack.add_child(reward_progress_label)
@@ -5741,7 +5743,7 @@ func create_interface() -> void:
 
 	level_label = Label.new()
 	level_label.text = "Уровень: 1"
-	level_label.add_theme_font_size_override("font_size", 12)
+	level_label.add_theme_font_size_override("font_size", 14)
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bottom_layout.add_child(level_label)
 
@@ -5756,15 +5758,16 @@ func create_interface() -> void:
 	health_bar.show_percentage = false
 	health_bar_holder.add_child(health_bar)
 	health_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SealFrame.progress(health_bar, Color("#6BDD98"))
 	health_fill = health_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
 	health_bar.add_theme_stylebox_override("fill", health_fill)
 	health_values = Label.new()
 	health_values.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	health_values.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	health_values.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	health_values.add_theme_font_size_override("font_size", 13)
+	health_values.add_theme_font_size_override("font_size", 14)
 	health_values.add_theme_color_override("font_outline_color", Color("#151224"))
-	health_values.add_theme_constant_override("outline_size", 5)
+	health_values.add_theme_constant_override("outline_size", 3)
 	health_bar.add_child(health_values)
 	health_values.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -5811,14 +5814,13 @@ func create_interface() -> void:
 	card_back.bg_color = Color("#100C1E", 0.98)
 	card_back.shadow_color = Color("#08050E", 0.8)
 	card_back.shadow_size = 14
-	card_back.set_corner_radius_all(12)
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		card_back.set_content_margin(side, 23)
 	card_panel.add_theme_stylebox_override("panel", card_back)
 	center.add_child(card_panel)
 
 	card_container = VBoxContainer.new()
-	card_container.add_theme_constant_override("separation", 16)
+	card_container.add_theme_constant_override("separation", 24)
 	card_panel.add_child(card_container)
 	SealFrame.border(card_panel)
 	get_viewport().size_changed.connect(fit_reward_grid)
@@ -6183,7 +6185,6 @@ func show_event_debug_weights() -> void:
 	surface.bg_color = Color("#151024", 0.98)
 	surface.border_color = Color("#9272BE")
 	surface.set_border_width_all(1)
-	surface.set_corner_radius_all(8)
 	surface.content_margin_left = 21.0
 	surface.content_margin_right = 21.0
 	surface.content_margin_top = 14.0

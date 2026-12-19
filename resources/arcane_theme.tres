@@ -5,72 +5,52 @@ content_margin_left = 16.0
 content_margin_top = 14.0
 content_margin_right = 16.0
 content_margin_bottom = 14.0
-bg_color = Color(0.066, 0.041, 0.102, 0.97)
+bg_color = Color(0.075, 0.063, 0.145, 0.97)
 border_color = Color(0.40, 0.27, 0.51, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_left = 18
-corner_radius_bottom_right = 18
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="Button_normal"]
 content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.127, 0.080, 0.191, 1)
 border_color = Color(0.42, 0.30, 0.54, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="Button_hover"]
 content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.204, 0.117, 0.301, 1)
 border_color = Color(0.69, 0.47, 0.89, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="Button_pressed"]
 content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.126, 0.068, 0.203, 1)
 border_color = Color(0.69, 0.47, 0.89, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="Button_disabled"]
 content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.088, 0.064, 0.127, 1)
 border_color = Color(0.27, 0.21, 0.36, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="Button_focus"]
 draw_center = false
@@ -79,24 +59,29 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
 
 [sub_resource type="StyleBoxFlat" id="Bar_track"]
 bg_color = Color(0.072, 0.09, 0.15, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="Bar_fill"]
 bg_color = Color(0.56, 0.41, 0.77, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Rail"]
+bg_color = Color(0.06, 0.045, 0.12, 1)
+content_margin_left = 5
+content_margin_right = 5
+content_margin_top = 3
+content_margin_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="Grip"]
+bg_color = Color(0.47, 0.32, 0.69, 1)
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.64, 0.95, 1)
+content_margin_left = 5
+content_margin_right = 5
+content_margin_top = 3
+content_margin_bottom = 3
 
 [resource]
 default_font_size = 16
@@ -116,3 +101,11 @@ PopupMenu/styles/hover = SubResource("Button_hover")
 PanelContainer/styles/panel = SubResource("Panel_menu")
 ProgressBar/styles/background = SubResource("Bar_track")
 ProgressBar/styles/fill = SubResource("Bar_fill")
+VScrollBar/styles/scroll = SubResource("Rail")
+VScrollBar/styles/grabber = SubResource("Grip")
+VScrollBar/styles/grabber_highlight = SubResource("Bar_fill")
+VScrollBar/styles/grabber_pressed = SubResource("Button_pressed")
+HSlider/styles/slider = SubResource("Rail")
+HSlider/styles/grabber_area = SubResource("Grip")
+HSlider/styles/grabber_area_highlight = SubResource("Bar_fill")
+HSlider/styles/focus = SubResource("Button_focus")

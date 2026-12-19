@@ -101,7 +101,7 @@ func build_metrics_panel(layout: HBoxContainer, panel_name: String, heading: Str
 		var name_label := Label.new()
 		name_label.text = info[1]
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.add_theme_font_size_override("font_size", 14)
+		name_label.add_theme_font_size_override("font_size", 16)
 		line.add_child(name_label)
 		var value := Label.new()
 		value.add_theme_font_size_override("font_size", 16)
@@ -124,7 +124,7 @@ func build_metrics_panel(layout: HBoxContainer, panel_name: String, heading: Str
 		build_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		build_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		build_text.add_theme_color_override("font_color", tint.lightened(0.22))
-		build_text.add_theme_font_size_override("font_size", 13)
+		build_text.add_theme_font_size_override("font_size", 15)
 		scroll.add_child(build_text)
 
 

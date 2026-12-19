@@ -47,7 +47,6 @@ func _ready() -> void:
 	style.shadow_size = 22
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_content_margin(side, 21.0)
-	style.set_corner_radius_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 	var layout := VBoxContainer.new()
@@ -82,7 +81,6 @@ func _ready() -> void:
 	rail_style.bg_color = Color("#160F27")
 	rail_style.border_color = Color("#574473")
 	rail_style.set_border_width_all(1)
-	rail_style.set_corner_radius_all(9)
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		rail_style.set_content_margin(side, 7)
 	rail_panel.add_theme_stylebox_override("panel", rail_style)
@@ -193,7 +191,8 @@ func fit_panel() -> void:
 
 
 func _select_category(index: int) -> void:
-	category_buttons[index].set_pressed_no_signal(true)
+	for i in range(category_buttons.size()):
+		category_buttons[i].set_pressed_no_signal(i == index)
 	cover.visible = index == 0
 	gallery.visible = index >= 1 and index <= 3
 	article.visible = index >= 4

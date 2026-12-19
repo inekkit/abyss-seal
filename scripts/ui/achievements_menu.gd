@@ -122,8 +122,7 @@ func make_badge(badge: Dictionary, unlocked: bool) -> PanelContainer:
 	card.accessibility_name = badge["name"]
 	card.accessibility_description = badge["description"]
 	var resting := StyleBoxFlat.new()
-	resting.set_border_width_all(1)
-	resting.set_corner_radius_all(8)
+	resting.set_border_width_all(2)
 	resting.content_margin_left = 10.0
 	resting.content_margin_right = 10.0
 	resting.content_margin_top = 9.0
@@ -147,15 +146,16 @@ func make_badge(badge: Dictionary, unlocked: bool) -> PanelContainer:
 	icon_frame.size_flags_vertical = SIZE_SHRINK_CENTER
 	icon_frame.mouse_filter = MOUSE_FILTER_IGNORE
 	var icon_border := StyleBoxFlat.new()
-	icon_border.set_border_width_all(1)
+	icon_border.set_border_width_all(2)
 	icon_border.set_content_margin_all(4)
-	icon_border.set_corner_radius_all(5)
 	icon_border.bg_color = Color("#100A1A")
 	icon_border.border_color = GOLD if unlocked else Color("#50386C")
 	icon_frame.add_theme_stylebox_override("panel", icon_border)
 	row.add_child(icon_frame)
+	SealFrame.border(icon_frame, GOLD if unlocked else Color("#765A93"))
 
 	var icon := TextureRect.new()
+	icon.texture_filter = TEXTURE_FILTER_NEAREST
 	icon.texture = Achievements.icon_for(badge["id"])
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -172,14 +172,14 @@ func make_badge(badge: Dictionary, unlocked: bool) -> PanelContainer:
 	details.alignment = BoxContainer.ALIGNMENT_CENTER
 	details.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(details)
-	var name_label := make_label(badge["name"], 16, Color("#F0DFEE") if unlocked else Color("#DAC8E2"))
+	var name_label := make_label(badge["name"], 18, Color("#F0DFEE") if unlocked else Color("#DAC8E2"))
 	details.add_child(name_label)
-	var description := make_label(badge["description"], 13, INK)
+	var description := make_label(badge["description"], 15, INK)
 	details.add_child(description)
 
 	var amount: int = mini(Achievements.stat(badge["metric"]), badge["target"])
 	var status := "Получено" if unlocked else ("%d / %d" % [amount, badge["target"]] if badge["target"] > 1 else "Закрыто")
-	var state := make_label(status, 12, GOLD if unlocked else Color("#A087B6"))
+	var state := make_label(status, 14, GOLD if unlocked else Color("#A087B6"))
 	details.add_child(state)
 	return card
 

@@ -218,6 +218,10 @@ func potion_button_hint() -> String:
 
 
 func _ready() -> void:
+	# Godot opens the project theme before the first editor import of fonts and textures.
+	var interface_theme: Theme = preload("res://resources/arcane_theme.tres")
+	interface_theme.default_font = preload("res://resources/seal_runic.ttf")
+	interface_theme.set_icon(&"arrow", &"OptionButton", preload("res://resources/seal_dropdown.svg"))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(on_joy_connection)
 	var config := ConfigFile.new()

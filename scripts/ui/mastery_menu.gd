@@ -26,7 +26,7 @@ func _ready() -> void:
 	%Balance.add_theme_font_size_override("font_size", 22)
 	%Balance.add_theme_color_override("font_color", Color("#FFDBA4"))
 	%Hint.text = "Эффект в начале забега · текущий → следующий ранг"
-	%Hint.add_theme_font_size_override("font_size", 13)
+	%Hint.add_theme_font_size_override("font_size", 15)
 	%Hint.add_theme_color_override("font_color", Color("#C7B8D5"))
 
 	pages.name = "MasteryTabs"
@@ -74,12 +74,16 @@ func style_tabs() -> void:
 		var tab := StyleBoxFlat.new()
 		tab.bg_color = Color("#392252") if state == "tab_selected" else Color("#21172F")
 		tab.border_color = Color("#D2A2FA") if state != "tab_unselected" else Color("#604A75")
-		tab.set_border_width_all(1)
-		tab.set_corner_radius_all(6)
+		tab.set_border_width_all(2)
+		if state == "tab_selected":
+			tab.border_width_bottom = 4
+			tab.border_color = Color("#FFCD86")
 		tab.content_margin_left = 18
 		tab.content_margin_right = 18
 		tab.content_margin_top = 6
 		tab.content_margin_bottom = 6
+		tab.draw_center = state != "tab_focus"
+		pages.get_tab_bar().add_theme_stylebox_override(state, tab)
 		pages.add_theme_stylebox_override(state, tab)
 	pages.add_theme_color_override("font_selected_color", Color("#FFF0FF"))
 	pages.add_theme_color_override("font_unselected_color", Color("#C6B5D7"))
@@ -91,7 +95,6 @@ func create_upgrade(grid: GridContainer, id: String, accent: Color) -> void:
 	tile.size_flags_horizontal = SIZE_EXPAND_FILL
 	var surface := StyleBoxFlat.new()
 	surface.bg_color = Color("#1E162C")
-	surface.set_corner_radius_all(6)
 	surface.content_margin_left = 13.0
 	surface.content_margin_right = 13.0
 	surface.content_margin_top = 10.0
@@ -120,14 +123,14 @@ func create_upgrade(grid: GridContainer, id: String, accent: Color) -> void:
 	heading.add_child(title)
 	var rank := Label.new()
 	rank.add_theme_color_override("font_color", accent)
-	rank.add_theme_font_size_override("font_size", 13)
+	rank.add_theme_font_size_override("font_size", 15)
 	heading.add_child(rank)
 
 	var description := Label.new()
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.max_lines_visible = 2
 	description.size_flags_vertical = SIZE_EXPAND_FILL
-	description.add_theme_font_size_override("font_size", 13)
+	description.add_theme_font_size_override("font_size", 15)
 	description.add_theme_color_override("font_color", Color("#D0C3E1"))
 	column.add_child(description)
 
@@ -147,7 +150,7 @@ func create_upgrade(grid: GridContainer, id: String, accent: Color) -> void:
 		segments.add_child(segment)
 	var buy := Button.new()
 	buy.custom_minimum_size = Vector2(128, 34)
-	buy.add_theme_font_size_override("font_size", 12)
+	buy.add_theme_font_size_override("font_size", 14)
 	buy.set_meta(&"audio_cue", &"")
 	buy.pressed.connect(_buy.bind(id))
 	footer.add_child(buy)

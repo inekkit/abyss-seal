@@ -1,4 +1,8 @@
-[gd_resource type="SystemFont" format=3]
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://resources/seal_runic.ttf" id="1_runic"]
 
 [resource]
-font_names = PackedStringArray("Georgia", "Noto Serif", "DejaVu Serif")
+base_font = ExtResource("1_runic")
+variation_embolden = 0.18
+spacing_glyph = 1

@@ -104,7 +104,6 @@ func add_metric(texture: Texture2D, caption: String, value: String, accent: Colo
 	background.bg_color = Color("#1C1529")
 	background.border_color = Color(accent, 0.18)
 	background.set_border_width_all(1)
-	background.set_corner_radius_all(8)
 	background.content_margin_left = 13
 	background.content_margin_right = 13
 	background.content_margin_top = 6
@@ -139,7 +138,7 @@ func add_metric(texture: Texture2D, caption: String, value: String, accent: Colo
 	info.add_child(number)
 	var name_label := Label.new()
 	name_label.text = caption
-	name_label.add_theme_font_size_override("font_size", 13)
+	name_label.add_theme_font_size_override("font_size", 15)
 	name_label.add_theme_color_override("font_color", accent.lerp(Color.WHITE, 0.14))
 	info.add_child(name_label)
 

@@ -21,7 +21,8 @@ float drifting_light(vec2 uv, vec2 density, float time, float drift) {
 }
 
 void fragment() {
-	vec2 uv = UV;
+	vec2 grid = vec2(640.0, 360.0);
+	vec2 uv = (floor(UV * grid) + 0.5) / grid;
 	float time = TIME;
 
 	// Ripples begin below the shoreline and fade out before the foreground flowers.

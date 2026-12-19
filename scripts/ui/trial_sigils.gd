@@ -36,27 +36,30 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var step := minf((size.x - 40.0) / 4.0, 53.0)
-	var mid := Vector2(size.x * 0.5, size.y * 0.5)
-	draw_line(mid - Vector2(step * 2.0, 0), mid + Vector2(step * 2.0, 0), Color("#59466E"), 1.0, true)
+	var step := floorf(minf((size.x - 40.0) / 4.0, 53.0))
+	var mid := (size * 0.5).floor()
+	draw_rect(Rect2(mid.x - 2*step, mid.y - 2, step*4, 4), Color("#17122A"))
+	draw_rect(Rect2(mid.x - 2*step, mid.y - 1, step*4, 2), Color("#86699F"))
 	for index in range(5):
-		var center := mid + Vector2((index - 2.0) * step, 0)
-		var radius := 13.0 if index < 4 else 15.0
+		var center := mid + Vector2((index - 2) * step, 0)
 		var value := boss_progress if index == 4 else (progress[index] if index < progress.size() else 0.0)
 		var icon := Color("#FFD3A4") if index == 4 else Color("#E6BEFF")
 		if index < results.size() and not results[index]:
 			icon = Color("#FF8796")
-		draw_circle(center, radius, Color("#1B1529"), true, -1.0, true)
-		draw_circle(center, radius * sqrt(value), Color(icon, 0.40), true, -1.0, true)
-		draw_arc(center, radius, 0.0, TAU, 36, Color("#766193").lerp(icon, value), 1.6, true)
+		var rim := Color("#796096").lerp(icon, value)
+		var half := 8 if index == 4 else 7
+		for row in range(-half, half):
+			var w := 2 * (half - maxi(row, -row-1))
+			draw_rect(Rect2(center.x-w-2, center.y+2*row, 2*w+4, 2), Color("#0F0C1E"))
+			draw_rect(Rect2(center.x-w, center.y+2*row, 2*w, 2), rim if row < 0 else rim.darkened(0.27))
+			if w >= 6:
+				draw_rect(Rect2(center.x-w+4, center.y+2*row, 2*w-8, 2), Color("#1C162B").lerp(icon, 0.28*value))
 		if index == 4:
-			var diamond := PackedVector2Array([center + Vector2(0, -8), center + Vector2(7, 0),
-				center + Vector2(0, 8), center + Vector2(-7, 0), center + Vector2(0, -8)])
-			draw_polyline(diamond, Color(icon, lerpf(0.35, 1.0, value)), 1.8, true)
+			draw_rect(Rect2(center - Vector2(2, 6), Vector2(4, 12)), rim)
+			draw_rect(Rect2(center - Vector2(5, 2), Vector2(10, 4)), rim)
 		elif value > 0.0:
-			if results[index]:
-				draw_polyline(PackedVector2Array([center + Vector2(-5, 0), center + Vector2(-1, 4),
-					center + Vector2(6, -5)]), Color(icon, value), 2.2, true)
-			else:
-				draw_line(center + Vector2(-4, -4), center + Vector2(4, 4), Color(icon, value), 2.1, true)
-				draw_line(center + Vector2(-4, 4), center + Vector2(4, -4), Color(icon, value), 2.1, true)
+			for i in range(-2, 3):
+				var y := 1 - absf(i + 1) if results[index] else float(i)
+				draw_rect(Rect2(center + Vector2(2*i-1, 2*y), Vector2(3, 3)), Color(icon, value))
+				if not results[index]:
+					draw_rect(Rect2(center + Vector2(2*i-1, -2*i), Vector2(3, 3)), Color(icon, value))
