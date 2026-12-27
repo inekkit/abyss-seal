@@ -86,10 +86,10 @@ func enemy_clear(at: Vector2, margin: float) -> bool:
 	return (altar_radius == 0.0 or at.distance_squared_to(altar_center) >= (altar_radius + margin) ** 2) and is_clear(at, margin)
 
 
-func set_rock_boundary(walkable_size: Vector2, scenery_size: Vector2) -> void:
+func set_rock_boundary(walkable_size: Vector2, scenery_size: Vector2, edge: Array = ROCK_EDGE) -> void:
 	var inner_half := walkable_size * 0.5
 	var outer_half := scenery_size * 0.5
-	for point in ROCK_EDGE:
+	for point: Vector2 in edge:
 		perimeter.append(art_to_world(point / ART_REFERENCE_SIZE, inner_half, outer_half))
 	var core_start := art_to_world(Vector2(177, 172) / ART_REFERENCE_SIZE, inner_half, outer_half)
 	var core_end := art_to_world(Vector2(1350, 870) / ART_REFERENCE_SIZE, inner_half, outer_half)

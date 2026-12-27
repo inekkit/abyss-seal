@@ -59,6 +59,11 @@ var is_dead: bool = false
 var is_playing_special_animation: bool = false
 var stride_phase := 0.0
 var hover_phase := 0.0
+var ice_at := Callable()
+var sliding := false
+const ICE_ACCEL_TIME := 0.24
+const ICE_TURN_TIME := 0.38
+const ICE_BRAKE_TIME := 1.08
 
 
 func _ready() -> void:
@@ -145,7 +150,19 @@ func _physics_process(delta: float) -> void:
 
 	# Персонаж сохраняет управление движением во время атаки и получения урона.
 	var form_speed := ability.eva.movement_scale() if ability.eva != null else 1.0
-	velocity = direction * move_speed * event_move_multiplier * vow_move_multiplier * form_speed * (0.80 if elite_curse_left > 0.0 else 1.0)
+	var speed := move_speed * event_move_multiplier * vow_move_multiplier * form_speed * (0.80 if elite_curse_left > 0.0 else 1.0)
+	var desired := direction * speed
+	sliding = ice_at.is_valid() and ice_at.call(global_position)
+	if sliding:
+		# На льду сохраняем инерцию, но оставляем возможность тормозить встречным движением.
+		var response := ICE_ACCEL_TIME
+		if direction.is_zero_approx():
+			response = ICE_BRAKE_TIME
+		elif velocity.dot(desired) < velocity.length_squared():
+			response = ICE_TURN_TIME
+		velocity = velocity.limit_length(speed).move_toward(desired, speed * delta / response)
+	else:
+		velocity = desired
 	move_and_slide()
 	check_enemy_contact()
 	if is_dead:

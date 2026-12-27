@@ -781,6 +781,29 @@ func choose_build_upgrade(id: String) -> void:
 	finish_upgrade_choice()
 
 
+func show_merchant(practice: bool) -> void:
+	var cost := RunController.ArenaEventDirector.TRADE_COST
+	var note := "Проверка без списания эссенции" if practice else "Цена дара — %d эссенции из %d за забег" % [cost, game.essence_earned]
+	game.choice_overlay.open_choice("Древний торговец", note)
+	game.choice_overlay.add_choice_card({"id": "merchant_power", "name": "Порошок силы", "icon_key": "damage",
+		"description": "Основные атаки наносят на 30% больше урона в течение 45 секунд."}, buy_boon.bind("merchant_power", practice), Color("#FFB27A"))
+	game.choice_overlay.add_choice_card({"id": "merchant_guard", "name": "Звёздный доспех", "icon_key": "guard",
+		"description": "Получаешь на 25% меньше обычного урона в течение 45 секунд."}, buy_boon.bind("merchant_guard", practice), Color("#81D8FF"))
+	game.choice_overlay.add_choice_card({"id": "back", "name": "Уйти", "description": "Сохранить эссенцию. Торговец покинет арену."}, finish_upgrade_choice, Color("#B5A4CB"))
+	game.choice_overlay.focus_card()
+
+
+func buy_boon(id: String, practice: bool) -> void:
+	var cost := RunController.ArenaEventDirector.TRADE_COST
+	if not practice:
+		if game.essence_earned < cost:
+			finish_upgrade_choice()
+			return
+		game.essence_earned -= cost
+	game.run_traits.arm(id, 45.0)
+	finish_upgrade_choice()
+
+
 func show_altar_deals() -> void:
 	var options := RunDiscoveries.DEALS.keys()
 	if game.player.max_health < 55.0:

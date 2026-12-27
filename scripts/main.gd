@@ -18,6 +18,7 @@ const RUNE_STEP := 4
 const MAX_RUNES := 16
 
 const ArenaLayout = preload("res://scripts/arena_layout.gd")
+const Glacier = preload("res://scripts/arena/glacier.gd")
 const BuildChest = preload("res://scripts/build_chest.gd")
 const RunTraits = preload("res://scripts/run_traits.gd")
 const BossBag = preload("res://scripts/enemies/boss_bag.gd")
@@ -66,6 +67,7 @@ const TutorialGuide = preload("res://scripts/ui/tutorial_guide.gd")
 const MeteorStrike = preload("res://scripts/quests/meteor_strike.gd")
 const PickupArt = preload("res://scripts/quests/pickup_art.gd")
 
+const AbyssRoster = preload("res://scripts/enemies/abyss_roster.gd")
 const ENEMY_SCENE = preload("res://scenes/enemies/enemy.tscn")
 const SLIME_SCENES: Array[PackedScene] = [
 	preload("res://scenes/enemies/slime.tscn"),
@@ -218,6 +220,7 @@ var displayed_quest_seconds := -1
 
 
 var arena := ArenaLayout.new()
+var glacier: Glacier
 var build_chest: BuildChest
 
 
@@ -462,8 +465,13 @@ func _ready() -> void:
 
 	arena.name = "ArenaLayout"
 	add_child(arena)
+	if not tutorial_run and GameSettings.values["arena"] == GameSettings.Arena.GLACIER:
+		glacier = Glacier.new()
+		arena.add_child(glacier)
+		glacier.setup(player, actor_layer)
 	create_arena_scenery()
-	arena.generate()
+	if glacier == null:
+		arena.generate()
 	hud.create_interface()
 	create_timers()
 	if tutorial_run:
@@ -905,7 +913,8 @@ func spawn_enemy() -> void:
 			spawn_champion(spawn_position)
 			continue
 		var ranged := slot > 0 and current_wave >= 2 and archers < archer_cap and randf() < 0.33
-		var enemy := spawn_regular_enemy(spawn_position, ranged)
+		var variant := -1 if ranged or tutorial_run else AbyssRoster.roll(get_tree(), run_seconds)
+		var enemy := spawn_regular_enemy(spawn_position, ranged, false, variant)
 		enemy.flank_bias = -1.0 if (slot + current_wave) % 2 == 0 else 1.0
 		archers += int(ranged)
 
@@ -925,7 +934,7 @@ func regular_enemy_speed() -> float:
 	return minf(159.0, 94.0 + (current_wave - 1) * 3.4 + (player_level - 1) * 0.54)
 
 
-func spawn_regular_enemy(spawn_position: Vector2, ranged: bool = false, practice: bool = false) -> Node2D:
+func spawn_regular_enemy(spawn_position: Vector2, ranged: bool = false, practice: bool = false, variant := -1) -> Node2D:
 	if arena.altar_radius > 0.0 and spawn_position.distance_squared_to(arena.altar_center) <= (arena.altar_radius + 31.0) ** 2:
 		var heading: Vector2 = arena.altar_center.direction_to(spawn_position)
 		for turn in [0.0, 0.5, -0.5, 1.0, -1.0, PI]:
@@ -934,7 +943,9 @@ func spawn_regular_enemy(spawn_position: Vector2, ranged: bool = false, practice
 				spawn_position = at
 				break
 	var scene := ENEMY_SCENE
-	if ranged:
+	if variant >= 0:
+		scene = AbyssRoster.SCENES[variant]
+	elif ranged:
 		scene = RANGED_ENEMY_SCENE
 	elif randf() < 0.40:
 		scene = SLIME_SCENES.pick_random()
@@ -949,7 +960,7 @@ func spawn_regular_enemy(spawn_position: Vector2, ranged: bool = false, practice
 		enemy.max_health *= 0.82
 		enemy.move_speed *= 0.91
 		enemy.contact_damage *= 1.22
-	elif scene != ENEMY_SCENE:
+	elif variant < 0 and scene != ENEMY_SCENE:
 		enemy.max_health *= 0.90
 		enemy.move_speed *= 0.88
 		enemy.contact_damage *= 0.90
@@ -958,9 +969,11 @@ func spawn_regular_enemy(spawn_position: Vector2, ranged: bool = false, practice
 	enemy.arena = arena
 	enemy.crowd = enemy_crowd
 	enemy.set_meta(&"damage_name", "Призрачный стрелок" if ranged else ("Пепельный страж" if scene == ENEMY_SCENE else "Сумеречный слайм"))
+	if variant >= 0:
+		AbyssRoster.configure(enemy, variant, practice)
 	enemy.add_to_group("regular_enemies")
 	actor_layer.add_child(enemy)
-	event_runtime.on_enemy(enemy)
+	event_runtime.on_enemy(enemy, self)
 	return enemy
 
 
@@ -1132,6 +1145,8 @@ func automatic_damage_scale() -> float:
 	var scale := 1.0
 	if evolutions.vow == "berserker":
 		scale *= 1.0 + 0.40 * clampf((1.0 - player.health / player.max_health) / 0.85, 0.0, 1.0)
+	if run_traits.active("merchant_power"):
+		scale *= 1.30
 	if evolutions.empower_attack:
 		scale *= 1.24
 	if run_traits.active("evolution_resonance"):
@@ -2061,7 +2076,7 @@ func event_context() -> Dictionary:
 	for enemy: Node2D in enemies:
 		if not enemy.defeated and player.global_position.distance_squared_to(enemy.global_position) <= 340.0 ** 2:
 			nearby += 1
-	return {"time": run_seconds, "wave": current_wave, "level": player_level, "health": player.health / player.max_health,
+	return {"essence": essence_earned, "time": run_seconds, "wave": current_wave, "level": player_level, "health": player.health / player.max_health,
 		"max_health": player.max_health, "enemies": get_tree().get_node_count_in_group("enemies"), "nearby": nearby,
 		"mastery": mastery_ranks, "build": build_ranks, "origin": run_traits.origin, "cursed_relics": discoveries.curses.size(),
 		"character": Characters.Kind.keys()[abilities.kind].to_lower(), "boss": is_instance_valid(active_boss),
@@ -2219,7 +2234,19 @@ func start_moonwell_event(at := Vector2.INF) -> void:
 
 
 func spawn_champion(spawn_position: Vector2, event_boost := 0.0, practice := false, forced_affix := "") -> Node2D:
-	var champion = ENEMY_SCENE.instantiate()
+	# Сохраняем единый лимит и расписание чемпионов, меняем только носителя свойства.
+	var scene := ENEMY_SCENE
+	var variant := -1
+	if not practice:
+		if event_director.rng.randf() < 0.30:
+			scene = SLIME_SCENES[event_director.rng.randi_range(0, SLIME_SCENES.size() - 1)]
+		elif run_seconds >= 120.0 and event_director.rng.randf() < 0.42:
+			variant = event_director.rng.randi_range(0, 2)
+			if get_tree().get_node_count_in_group("abyss_" + str(variant)) >= AbyssRoster.LIMIT[variant]:
+				variant = -1
+			else:
+				scene = AbyssRoster.SCENES[variant]
+	var champion = scene.instantiate()
 	var progression := enemy_progression()
 	champion.target = player
 	champion.arena = arena
@@ -2228,12 +2255,18 @@ func spawn_champion(spawn_position: Vector2, event_boost := 0.0, practice := fal
 	champion.max_health = (36.0 + progression.x) * 2.7 * (1.0 + event_boost)
 	champion.move_speed = regular_enemy_speed() * 1.22
 	champion.contact_damage = (11.0 + progression.y) * 1.55
+	if variant >= 0:
+		AbyssRoster.configure(champion, variant, practice)
+		champion.move_speed = minf(champion.move_speed, regular_enemy_speed() * 1.05)
 	champion.experience_reward = 0 if practice else champion.experience_reward * 3
 	var options := RunDiscoveries.ELITES.keys()
 	var high_pressure := get_tree().get_node_count_in_group("regular_enemies") > max_enemies * 0.70
 	var fragile: bool = player.health < player.max_health * 0.38
 	var weight := PackedFloat32Array([0.35 if fragile else 0.9, 1.2, 0.9, 0.4 if high_pressure else 1.1,
-		0.0 if high_pressure else 0.8, 1.1, 0.35 if fragile else 0.9, 1.1])
+		0.0 if high_pressure else 0.8, 1.1, 0.35 if fragile else 0.9, 1.1, 0.8, 0.45 if high_pressure else 0.9])
+	# Ядовитая лужа уже наказывает за близость к месту гибели.
+	if variant == 2:
+		weight[options.find("explosive")] = 0.0
 	var affix: String = forced_affix if forced_affix in options else options[event_director.rng.rand_weighted(weight)]
 	champion.elite_affix = affix
 	if affix == "swift_elite":
@@ -2245,19 +2278,36 @@ func spawn_champion(spawn_position: Vector2, event_boost := 0.0, practice := fal
 	champion.add_to_group("champions")
 	champion.add_to_group("regular_enemies")
 	actor_layer.add_child(champion)
-	if event_boost <= 0.0:
+	if practice:
+		champion.add_to_group("arena_test_effects")
+	elif event_boost <= 0.0:
 		next_champion_at = run_seconds + randf_range(58.0, 91.0)
 	return champion
 
 
-func spawn_elite_fragments(at: Vector2) -> void:
+func summon_minions(caster: Node2D) -> void:
+	if is_instance_valid(active_boss) or player.is_dead or (quest_active and is_test_quest):
+		return
+	if get_tree().get_node_count_in_group("summoned_minions") >= 6:
+		return
+	spawn_elite_fragments(caster.global_position, caster)
+
+
+func spawn_elite_fragments(at: Vector2, caster: Node2D = null) -> void:
 	for side in [-1.0, 1.0]:
-		if player.is_dead or get_tree().get_node_count_in_group("regular_enemies") >= max_enemies:
+		if player.is_dead or is_instance_valid(active_boss) or get_tree().get_node_count_in_group("enemies") >= max_enemies:
 			return
 		var point := at + Vector2(side * 36.0, 8.0)
 		if not arena.is_clear(point, 25.0):
 			continue
+		if caster != null and (point.distance_to(player.global_position) < 70.0 or get_tree().get_node_count_in_group("summoned_minions") >= 6):
+			continue
 		var enemy := spawn_regular_enemy(point, false, true)
+		if caster != null:
+			enemy.add_to_group("summoned_minions")
+			enemy.modulate = Color("#91F0C1")
+			if caster.is_in_group("arena_test_effects"):
+				enemy.add_to_group("arena_test_effects")
 		enemy.max_health *= 0.36
 		enemy.health = enemy.max_health
 		enemy.contact_damage *= 0.53
@@ -2497,6 +2547,8 @@ func test_slime_wave() -> bool:
 	wall.top_level = true
 	wall.target = player
 	wall.start_distance = 390.0
+	if glacier != null:
+		wall.material = glacier.frost
 	wall.add_to_group("arena_test_effects")
 	add_child(wall)
 	return true
@@ -2685,9 +2737,14 @@ func apply_vow_area_upgrade(scale: float = 1.12) -> void:
 
 
 func update_vow_effects(delta: float) -> void:
-	if player.is_dead or run_results_open or run_traits.origin.is_empty():
+	if player.is_dead or run_results_open:
 		return
 	run_traits.tick(delta)
+	player.vow_guard_multiplier = 0.78 if run_traits.active("unyielding") else 1.0
+	if run_traits.active("merchant_guard"):
+		player.vow_guard_multiplier *= 0.75
+	if run_traits.origin.is_empty():
+		return
 	if "falling_star" in discoveries.legacies and not run_traits.active("falling_star"):
 		var victim := find_nearest_enemy(360.0)
 		if victim != null:
@@ -2696,7 +2753,6 @@ func update_vow_effects(delta: float) -> void:
 	if "blood_resonance" in discoveries.synergies and player.healing_received - discoveries.healing_checkpoint >= 45.0:
 		discoveries.healing_checkpoint = player.healing_received
 		cast_vow_pulse(player.global_position, 145.0, BASE_DAMAGE * 1.35, 25.0)
-	player.vow_guard_multiplier = 0.78 if run_traits.active("unyielding") else 1.0
 	if evolutions.tempo > 0 and not run_traits.active("evolution_tempo"):
 		evolutions.tempo -= 1
 		run_traits.arm("evolution_tempo", 0.6)
@@ -3395,9 +3451,7 @@ func shared_interaction_hint() -> bool:
 
 
 func altar_has_priority() -> bool:
-	if event_runtime.plan.is_empty() or event_runtime.sites.is_empty() or int(event_runtime.plan.kind) not in [
-		ArenaEventDirector.Kind.ALTAR, ArenaEventDirector.Kind.CURSED_CACHE,
-	]:
+	if event_runtime.plan.is_empty() or event_runtime.sites.is_empty() or int(event_runtime.plan.kind) not in ArenaEventDirector.INTERACTIVE:
 		return false
 	var site_distance: float = player.global_position.distance_to(event_runtime.sites[0].global_position)
 	if site_distance > ArenaEventRuntime.INTERACT_RANGE:
@@ -3413,7 +3467,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed(&"interact_altar"):
 		return
-	if int(event_runtime.plan.kind) not in [ArenaEventDirector.Kind.ALTAR, ArenaEventDirector.Kind.CURSED_CACHE] or event_runtime.sites.is_empty():
+	if int(event_runtime.plan.kind) not in ArenaEventDirector.INTERACTIVE or event_runtime.sites.is_empty():
 		return
 	if event.is_action_pressed(&"open_chest") and not altar_has_priority():
 		return
@@ -3525,13 +3579,22 @@ func interact_expansion_site() -> void:
 	if event_runtime.plan.is_empty() or event_runtime.sites.is_empty():
 		return
 	var kind: int = event_runtime.plan.kind
-	if kind not in [ArenaEventDirector.Kind.ALTAR, ArenaEventDirector.Kind.CURSED_CACHE]:
+	if kind not in ArenaEventDirector.INTERACTIVE:
 		return
 	var site := event_runtime.sites[0]
 	if player.global_position.distance_squared_to(site.global_position) > ArenaEventRuntime.INTERACT_RANGE ** 2:
 		hud.show_combat_feedback("Подойди к объекту ближе")
 		return
 	if choice_overlay.visible or get_tree().paused:
+		return
+	if kind == ArenaEventDirector.Kind.MERCHANT:
+		var practice := event_runtime.debug
+		if not practice and essence_earned < ArenaEventDirector.TRADE_COST:
+			hud.show_combat_feedback("Не хватает эссенции забега")
+			return
+		site.retire(true)
+		end_random_event()
+		rewards.show_merchant(practice)
 		return
 	site.retire(true)
 	if event_runtime.debug:
@@ -3610,6 +3673,8 @@ func update_slime_wall() -> void:
 			arena_slime_wall = SlimeWall.new()
 			arena_slime_wall.top_level = true
 			arena_slime_wall.target = player
+			if glacier != null:
+				arena_slime_wall.material = glacier.frost
 			arena_slime_wall.passed_cleanly.connect(_on_clean_slime_wall)
 			add_child(arena_slime_wall)
 			next_slime_wall = run_seconds + randf_range(100.0, 132.0)
@@ -3711,6 +3776,12 @@ func apply_build_debug(action: String, id: String) -> bool:
 				discoveries.synergies.append(id)
 		"curse":
 			rewards.take_cursed_relic(id)
+		"abyss_enemy":
+			if is_instance_valid(active_boss):
+				return false
+			var point := arena.free_point(Rect2(player.global_position - Vector2(300, 225), Vector2(600, 450)), player.global_position, 150.0, 35.0)
+			var mob := spawn_regular_enemy(point, false, true, int(id))
+			mob.add_to_group("arena_test_effects")
 		"elite":
 			spawn_champion(arena.free_point(Rect2(-500, -340, 1000, 680), player.global_position, 145.0, 35.0), 0.0, true, id)
 		"legacy":
@@ -3749,15 +3820,19 @@ func create_arena_scenery() -> void:
 	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scenery.z_index = -10
 	var landscape := ShaderMaterial.new()
-	landscape.shader = preload("res://resources/arena_floor.gdshader")
-	landscape.set_shader_parameter("show_lightning", GameSettings.values["screen_flashes"])
-	landscape.set_shader_parameter("landscape", preload("res://art/arena/storm-cliffs-hd.png"))
-	landscape.set_shader_parameter("scenery_size", scenery.size)
 	var walkable_size := field - Vector2.ONE * SCENERY_FLOOR_INSET * 2.0
+	if glacier != null:
+		glacier.configure_floor(landscape)
+		arena.set_rock_boundary(walkable_size, scenery.size, Glacier.EDGE)
+	else:
+		landscape.shader = preload("res://resources/arena_floor.gdshader")
+		landscape.set_shader_parameter("show_lightning", GameSettings.values["screen_flashes"])
+		landscape.set_shader_parameter("landscape", preload("res://art/arena/storm-cliffs-hd.png"))
+		arena.set_rock_boundary(walkable_size, scenery.size)
+	landscape.set_shader_parameter("scenery_size", scenery.size)
 	landscape.set_shader_parameter("walkable_size", walkable_size)
 	landscape.set_shader_parameter("art_floor_start", ArenaLayout.ART_FLOOR_START)
 	landscape.set_shader_parameter("art_floor_end", ArenaLayout.ART_FLOOR_END)
-	arena.set_rock_boundary(walkable_size, scenery.size)
 	scenery.material = landscape
 	add_child(scenery)
 

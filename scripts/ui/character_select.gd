@@ -1,5 +1,6 @@
 extends Control
 
+const ArenaSelector = preload("res://scripts/ui/arena_selector.gd")
 const Characters = preload("res://scripts/player/characters.gd")
 const Mastery = preload("res://scripts/mastery.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
@@ -32,6 +33,7 @@ const NAVIGATION_ART = preload("res://art/ui/seal/carousel-arrow.png")
 @onready var previous_character: Button = %PreviousCharacter
 @onready var next_character: Button = %NextCharacter
 @onready var roster_row: HBoxContainer = %RosterCards
+@onready var arenas: ArenaSelector = %ArenaSelector
 
 var preview_index := 0
 var selected_index := -1
@@ -80,6 +82,7 @@ func _ready() -> void:
 			_show_character(preview_index)
 	)
 
+	arenas.group.pressed.connect(func(_button: BaseButton) -> void: _connect_arena_focus())
 	build_essence_header()
 	GameSettings.input_device_changed.connect(refresh_character_hint)
 	Achievements.progress_reset.connect(_restore_selection)
@@ -390,12 +393,19 @@ func _show_character(index: int) -> void:
 	select_button.alignment = HORIZONTAL_ALIGNMENT_CENTER if unlocked else HORIZONTAL_ALIGNMENT_RIGHT
 	select_button.accessibility_description = "" if unlocked else "Цена: %d эссенции" % Mastery.CHARACTER_COST
 	play_button.disabled = not selected or not unlocked
+	_connect_arena_focus()
+
+
+func _connect_arena_focus() -> void:
 	var next := play_button if not play_button.disabled else (settings_button if select_button.disabled else select_button)
-	for card in roster_cards:
-		card.focus_neighbor_bottom = card.get_path_to(next)
-	previous_character.focus_neighbor_bottom = previous_character.get_path_to(next)
-	next_character.focus_neighbor_bottom = next_character.get_path_to(next)
-	next.focus_neighbor_top = next.get_path_to(_focused_roster_card())
+	var active := arenas.selected_button()
+	for card in roster_cards + [previous_character, next_character]:
+		card.focus_neighbor_bottom = card.get_path_to(active)
+	for button in arenas.buttons:
+		button.focus_neighbor_top = button.get_path_to(_focused_roster_card())
+		button.focus_neighbor_bottom = button.get_path_to(next)
+	for button in [upgrade_button, settings_button, select_button, play_button]:
+		button.focus_neighbor_top = button.get_path_to(active)
 
 
 func _show_gameplay_preview(kind: int, tint: Color) -> void:

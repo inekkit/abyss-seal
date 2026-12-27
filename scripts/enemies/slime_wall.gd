@@ -12,6 +12,8 @@ const START_MARGIN := 30.0
 const SPEED := 310.0
 const CONTACT_DISTANCE := 27.0
 const LANE_STEP := 48.0
+const MIN_GAP_STEP := 6
+const MAX_GAP_STEP := 8
 const HIT_INTERVAL := 0.32
 
 var target: Node2D
@@ -51,11 +53,14 @@ func build_lanes() -> void:
 	var step := 2.0 * half_span / (count - 1)
 	var near_player := roundi((target.global_position.dot(across) + half_span) / step)
 	var first_gap := clampi(near_player + randi_range(-2, 2), 3, count - 5)
-	var gaps := [first_gap]
-	for section in range(1, 5):
-		var candidate := roundi(count * section / 5.0) + randi_range(-2, 2)
-		if gaps.all(func(gap: int) -> bool: return absi(gap - candidate) >= 5):
-			gaps.append(candidate)
+	var gaps: Array[int] = [first_gap]
+	# От ближнего прохода идём в обе стороны. Между проходами остаётся 4–6 слаймов.
+	for side: int in [-1, 1]:
+		var gap := first_gap
+		var limit := 3 if side < 0 else count - 5
+		while absi(limit - gap) >= MIN_GAP_STEP:
+			gap += side * randi_range(MIN_GAP_STEP, mini(MAX_GAP_STEP, absi(limit - gap)))
+			gaps.append(gap)
 	for gap: int in gaps:
 		gap_marks.append(-half_span + (gap + 0.5) * step)
 	for index in range(count):

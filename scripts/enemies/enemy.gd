@@ -29,6 +29,9 @@ var event_speed_scale := 1.0
 var event_damage_scale := 1.0
 var attack_left := 0.0
 var elite_affix := ""
+var armor_scale := 1.0
+var enraged := false
+signal slain(at: Vector2)
 var elite_cooldown := 0.0
 var elite_barrier := 0.0
 var evolution_slow_left := 0.0
@@ -139,7 +142,10 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(arena):
 		direction = path_direction(goal, delta)
 	var slow := minf(float(get_meta(&"chill_speed", 1.0)), float(get_meta(&"flower_slow", 1.0)))
-	velocity = direction * move_speed * event_speed_scale * minf(minf(slow, Moonwell.slow_at(self)), 0.61 if evolution_slow_left > 0.0 else 1.0)
+	slow = minf(minf(slow, Moonwell.slow_at(self)), 0.61 if evolution_slow_left > 0.0 else 1.0)
+	if elite_affix == "unstoppable":
+		slow = lerpf(1.0, slow, 0.4)
+	velocity = direction * move_speed * event_speed_scale * slow * (1.45 if enraged else 1.0)
 	if absf(direction.x) > 0.01:
 		sprite.flip_h = direction.x < 0.0
 	move_and_slide()
@@ -244,7 +250,7 @@ func take_damage(amount: float, bonus_crit := 0.0) -> void:
 	if defeated or amount <= 0.0:
 		return
 	var result := CombatStats.resolve_hit(self, amount, bonus_crit)
-	amount = result.x * (0.75 if elite_affix == "armored" else 1.0)
+	amount = result.x * (0.75 if elite_affix == "armored" else armor_scale)
 	if elite_affix == "regenerating":
 		elite_cooldown = 2.0
 	var elite_absorbed := minf(elite_barrier, amount)
@@ -256,6 +262,9 @@ func take_damage(amount: float, bonus_crit := 0.0) -> void:
 	DamageMarker.spawn(self, elite_absorbed + absorbed + minf(health, amount), 47.0, false, result.y > 0.0)
 	get_tree().call_group("game_manager", "record_enemy_hit", absorbed + minf(health, amount), amount >= health)
 	health -= amount
+	if elite_affix == "frenzy" and not enraged and health > 0.0 and health <= max_health * 0.35:
+		enraged = true
+		sprite.modulate = Color("#FF947B")
 	if health <= 0.0:
 		die()
 
@@ -275,10 +284,12 @@ func die() -> void:
 	if defeated:
 		return
 	defeated = true
+	queue_redraw()
 	remove_from_group("enemies")
 	set_physics_process(false)
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
+	slain.emit(global_position)
 	get_tree().call_group("game_manager", "drop_experience_orb", global_position, experience_reward)
 	if elite_affix == "explosive":
 		var burst := EliteBurst.new()
@@ -307,8 +318,17 @@ func play_animation(animation: StringName) -> bool:
 	return true
 
 
+func draw_foot_shadow(radius: float) -> void:
+	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, radius, Color("#0D081B", 0.48))
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
+	if defeated:
+		return
 	if sprite.sprite_frames != null and sprite.sprite_frames.get_frame_count(sprite.animation) > 0:
+		draw_foot_shadow(19.0)
 		return
 
 	draw_circle(Vector2(0, 7), 18, Color(0.05, 0.04, 0.12, 0.45), true, -1.0, true)

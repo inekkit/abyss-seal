@@ -5,6 +5,7 @@ signal close_requested
 const Characters = preload("res://scripts/player/characters.gd")
 const ArenaBoss = preload("res://scripts/enemies/arena_boss.gd")
 const PLAYER_SCENE = preload("res://scenes/player/player.tscn")
+const Roster = preload("res://scripts/enemies/abyss_roster.gd")
 const ENTRIES := [
 	[ArenaBoss.FORGE_NAME, "Боссы", preload("res://scenes/enemies/boss.tscn")],
 	[ArenaBoss.ECLIPSE_NAME, "Боссы", preload("res://scenes/enemies/bosses/boss.tscn")],
@@ -21,6 +22,7 @@ const ANIMATION_NAMES := {
 	"idle": "Покой", "walk": "Ходьба", "walk_alt": "Ходьба 2", "move": "Движение", "run": "Бег",
 	"attack": "Атака 1", "attack_2": "Атака 2", "atack_2": "Атака 2", "attack_3": "Атака 3",
 	"run_attack": "Атака на бегу", "jump": "Прыжок", "hurt": "Ранение", "death": "Гибель",
+	"windup": "Подготовка рывка", "recover": "После рывка", "release": "Призыв",
 	"cast": "Замах / подготовка", "strike": "Удар / выпуск заклинания", "protect": "Защита",
 	"attack_mace": "Удар кистенём", "attack_spin": "Круговой взмах", "ice_cast": "Ледяное заклинание",
 	"spear_throw": "Бросок копья", "at_field": "A.T. Field", "berserk": "Берсерк", "beast_mode": "Режим зверя",
@@ -58,6 +60,8 @@ func _ready() -> void:
 		var profile := Characters.profile_for(index)
 		entries.append([profile["name"], "Персонажи", PLAYER_SCENE, profile["tint"], index])
 	entries.append_array(ENTRIES)
+	for index in Roster.NAMES.size():
+		entries.append([Roster.NAMES[index], "Мобы", Roster.SCENES[index]])
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
@@ -174,11 +178,16 @@ func _select_creature(index: int) -> void:
 	model.free()
 	if codex_view:
 		caption.text = entry[0]
+		var variant := Roster.SCENES.find(entry[2])
+		if variant >= 0:
+			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			caption.text += "\n" + Roster.HINTS[variant]
+		caption.add_theme_font_size_override("font_size", 17 if variant >= 0 else 23)
 		var animation := &"idle" if sprite.sprite_frames.has_animation(&"idle") else &"walk"
 		if not sprite.sprite_frames.has_animation(animation):
 			animation = sprite.sprite_frames.get_animation_names()[0]
 		active_animation = animation
-		preview_idle = entry[1] == "Персонажи"
+		preview_idle = entry[1] == "Персонажи" or variant >= 0
 		sprite.stop()
 		sprite.animation = animation
 		sprite.set_frame_and_progress(0, 0.0)

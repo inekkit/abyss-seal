@@ -8,6 +8,7 @@ const WARD_GLYPH_PIVOT := Vector2(0.50, 0.38)
 const Art = preload("res://scripts/ui/event_art.gd")
 const Events = preload("res://scripts/arena_event_director.gd")
 const Kind = Events.Kind
+const MERCHANT_SHEET := preload("res://art/quests/ancient_merchant.png")
 
 var radius := 100.0
 var tint := Color("#AB82FF")
@@ -63,6 +64,15 @@ func _draw() -> void:
 	var flash := minf(pulse_left * 2.5, 1.0)
 	if not fading and kind == Kind.ANOMALY:
 		draw_anomaly(alpha, charge, flash)
+	elif kind == Kind.MERCHANT:
+		var sprite := Art.prop(10)
+		draw_texture_rect(sprite, Rect2(-57, -26, 114, 52), false, Color(1, 0.84, 0.48, alpha * 0.7))
+		var frame := int(age * 8.0) % 8
+		var region := Rect2((frame % 4) * 128, floori(frame / 4.0) * 128, 128, 128)
+		draw_texture_rect_region(MERCHANT_SHEET, Rect2(-64, -115, 128, 128), region, Color(1, 1, 1, alpha))
+		if nearby:
+			draw_prompt(alpha)
+		return
 	elif kind == Kind.ALTAR:
 		draw_altar(alpha, charge)
 		if nearby and not prompt.is_empty():

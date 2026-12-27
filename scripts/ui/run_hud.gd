@@ -198,7 +198,6 @@ func create_potion_hud(row: HBoxContainer) -> void:
 	potion_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stock.add_child(potion_hint)
 	refresh_potion_hud()
-	GameSettings.input_device_changed.connect(refresh_potion_hud)
 
 
 func refresh_potion_hud() -> void:
@@ -671,6 +670,7 @@ func update_attack_range_hud() -> void:
 
 # Здесь только действующие усиления. Внутренние задержки срабатывания в список не входят.
 const BUFF_LABELS := {
+	"merchant_guard": "Доспех −25% урона", "merchant_power": "Сила +30% урона",
 	"afterglow": "Скорость +12%", "unyielding": "Защита 22%",
 	"evolution_resonance": "Резонанс +24% урона", "overflow": "Избыток +20% урона",
 	"evolution_orbs": "Сферы +20% урона", "resonance": "Резонанс +16% урона",
@@ -847,6 +847,17 @@ func create_interface() -> void:
 	create_vitals(canvas)
 	create_run_dialogs()
 	create_test_panel(canvas)
+	if game.glacier != null:
+		for label in [level_label, potion_hint, build_status, build_synergy_status, chest_status,
+				attack_range_label, ability_heading, ability_status, magnet_hint, reward_progress_label]:
+			shade_label(label)
+	GameSettings.input_device_changed.connect(refresh_potion_hud)
+	GameSettings.input_device_changed.connect(update_build_hud)
+	# Настройки живут между сценами, а элементы интерфейса принадлежат одному забегу.
+	canvas.tree_exiting.connect(func() -> void:
+		GameSettings.input_device_changed.disconnect(refresh_potion_hud)
+		GameSettings.input_device_changed.disconnect(update_build_hud)
+	, CONNECT_ONE_SHOT)
 
 
 func create_alerts(canvas: CanvasLayer) -> void:
@@ -880,7 +891,6 @@ func create_alerts(canvas: CanvasLayer) -> void:
 	combat_hint.add_theme_constant_override("outline_size", 5)
 	combat_hint.hide()
 	alert_stack.add_child(combat_hint)
-	GameSettings.input_device_changed.connect(update_build_hud)
 	game.add_child(AimReticle.new())
 
 	notification_panel = PanelContainer.new()
@@ -1077,7 +1087,11 @@ func create_test_panel(canvas: CanvasLayer) -> void:
 	test_panel.position = Vector2(14, 150)
 	test_panel.custom_minimum_size = Vector2(158, 0)
 	_refresh_test_panel(test_panel)
-	GameSettings.settings_saved.connect(_refresh_test_panel.bind(test_panel))
+	var refresh := _refresh_test_panel.bind(test_panel)
+	GameSettings.settings_saved.connect(refresh)
+	test_panel.tree_exiting.connect(func() -> void:
+		GameSettings.settings_saved.disconnect(refresh)
+	, CONNECT_ONE_SHOT)
 
 	use_hud_style(test_panel)
 	canvas.add_child(test_panel)
@@ -1250,6 +1264,8 @@ func create_build_debug_controls(body: VBoxContainer) -> void:
 		actions.append([RunDiscoveries.SYNERGIES[id][0], "synergy", id])
 	for id: String in RunDiscoveries.CURSES:
 		actions.append([RunDiscoveries.CURSES[id][0], "curse", id])
+	for index in RunController.AbyssRoster.NAMES.size():
+		actions.append(["Враг · " + RunController.AbyssRoster.NAMES[index], "abyss_enemy", str(index)])
 	for id: String in RunDiscoveries.ELITES:
 		actions.append([RunDiscoveries.ELITES[id][0], "elite", id])
 	for id: String in RunDiscoveries.LEGACIES:

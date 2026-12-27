@@ -1,7 +1,10 @@
 extends RefCounted
 
 enum Kind { RESONANCE, SURGE, RESPITE, MOONWELL, STARLIGHT, SEALS, HEALING, BLOOD_MOON,
-	MANA, ESSENCE, ANOMALY, POWER_SOURCE, ELITE, UNSTABLE, RIFTS, OVERLOAD, CACHE, ALTAR, CURSED_CACHE }
+	MANA, ESSENCE, ANOMALY, POWER_SOURCE, ELITE, UNSTABLE, RIFTS, OVERLOAD, CACHE, ALTAR, CURSED_CACHE,
+	ECLIPSE, GOLD_RUSH, INVASION, MERCHANT, FRACTURE }
+const TRADE_COST := 12
+const INTERACTIVE := [Kind.ALTAR, Kind.CURSED_CACHE, Kind.MERCHANT]
 enum Affix { POWER, CURRENT, HARVEST, PRESSURE, FOCUS, SHELTER }
 enum Category { BOON, THREAT, NEUTRAL, EXPLORATION, LOOT, RISK }
 
@@ -27,12 +30,20 @@ const EVENTS := [
 	["Тайник древних", "Найди тайник и забери содержимое", "chest", Category.LOOT, 1, 0.85, 0.55, Vector2(19, 30), Vector2(0.12, 0.20)],
 	["Алтарь сделок", "Подойди к алтарю и выбери цену дара", "altar_event", Category.RISK, 2, 0.65, 1.6, Vector2(32, 44), Vector2(0.10, 0.20)],
 	["Проклятый тайник", "Реликвия с даром и проклятием", "cursed_cache", Category.LOOT, 2, 0.37, 2.3, Vector2(29, 40), Vector2(0.10, 0.20)],
+	["Затмение", "Сумрак сужает обзор. Сферы дают больше опыта.", "focus", Category.RISK, 2, 0.95, 1.65, Vector2(15, 20), Vector2(0.1, 0.2)],
+	["Золотая лихорадка", "Побеждай врагов с золотой меткой", "essence", Category.LOOT, 1, 1.05, 0.65, Vector2(20, 27), Vector2(0.1, 0.2)],
+	["Вторжение", "Отряды наступают с разных сторон", "enemy", Category.THREAT, 1, 0.9, 1.35, Vector2(17, 21), Vector2(0.1, 0.2)],
+	["Древний торговец", "Обменяй эссенцию забега на временный дар", "chest", Category.EXPLORATION, 1, 1.0, 1.0, Vector2(30, 40), Vector2(0.1, 0.2)],
+	["Раскол земли", "Выйди из полосы до выброса энергии", "area", Category.THREAT, 1, 0.90, 1.25, Vector2(17, 23), Vector2(0.12, 0.17)],
 ]
 const CATEGORY_COLORS := ["#8FE4B5", "#FF9C91", "#D9C4EE", "#9CDDF1", "#FFDA9D", "#EAB1FA"]
 const CATEGORY_NAMES := ["Помощь", "Опасность", "Нейтральное", "Исследование", "Добыча", "Риск и награда"]
 const RARITIES := ["Частое", "Необычное", "Редкое"]
 const THREAT_BLOCKING_CONTEXTS := ["boss", "trial", "wall"]
 const TAGS := {
+	Kind.ECLIPSE: ["pressure", "loot"], Kind.GOLD_RUSH: ["enemy", "loot"],
+	Kind.INVASION: ["spawn", "pressure"], Kind.MERCHANT: ["site", "tradeoff"],
+	Kind.FRACTURE: ["hazard", "pressure"],
 	Kind.RESONANCE: ["offense"], Kind.SURGE: ["spawn", "pressure"], Kind.RESPITE: ["spawn"],
 	Kind.MOONWELL: ["heal", "site"], Kind.STARLIGHT: ["move", "orbit"], Kind.SEALS: ["site", "loot"],
 	Kind.HEALING: ["heal"], Kind.BLOOD_MOON: ["enemy", "pressure"], Kind.MANA: ["cadence"],
@@ -81,6 +92,10 @@ func inspect_weights(context: Dictionary) -> Array[Dictionary]:
 			reason = "Другое событие уже активно"
 		elif kind == last_kind:
 			reason = "Это было последнее событие"
+		elif kind == Kind.MERCHANT and context.get("essence", 0) < TRADE_COST:
+			reason = "Недостаточно эссенции забега"
+		elif kind == Kind.ECLIPSE and health < 0.4:
+			reason = "Недостаточно здоровья для затмения"
 		elif kind == Kind.CURSED_CACHE and context.get("cursed_relics", 0) >= 3:
 			reason = "лимит проклятых реликвий"
 		elif kind == Kind.ELITE and context.get("champion", false):
@@ -104,7 +119,7 @@ func inspect_weights(context: Dictionary) -> Array[Dictionary]:
 		elif kind in [Kind.HEALING, Kind.MOONWELL, Kind.RESPITE]:
 			var vulnerability := clampf(1.0 - health + maxf(0.0, 110.0 - float(context.get("max_health", 110.0))) * 0.002, 0.0, 1.0)
 			weight *= 0.65 + vulnerability * 2.0
-		if kind in [Kind.ESSENCE, Kind.CACHE, Kind.SEALS]:
+		if kind in [Kind.ESSENCE, Kind.CACHE, Kind.SEALS, Kind.GOLD_RUSH]:
 			weight *= 1.0 + float(mastery.get("omen", 0)) * 0.13
 		if (context.get("origin", "") == "harvester" or context.get("character", "") in ["frieren", "nazuna"]) and kind in [Kind.POWER_SOURCE, Kind.SEALS]:
 			weight *= 1.32

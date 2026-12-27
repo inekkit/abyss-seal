@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/enemies/abyss_enemy.gd" id="ai"]
+[ext_resource type="SpriteFrames" path="res://resources/wraith_frames.tres" id="frames"]
+
+[node name="wraith" instance=ExtResource("base")]
+script = ExtResource("ai")
+kind = 0
+attack_impact_frames = PackedInt32Array(3)
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+sprite_frames = ExtResource("frames")
+animation = &"idle"

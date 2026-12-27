@@ -8,6 +8,7 @@ const ABILITY_BUTTON := "E / Y / △"
 const CHEST_BUTTON := "F / X / □"
 
 enum AimMode { AUTO, MOUSE_CLICK, MOUSE_AUTO }
+enum Arena { ABYSS, GLACIER }
 
 const SAVE_PATH := "user://settings.cfg"
 const Characters = preload("res://scripts/player/characters.gd")
@@ -20,6 +21,7 @@ const DEFAULTS := {
 	"trial_panel": true,
 	"aim_mode": AimMode.AUTO,
 	"classic_character": 0,
+	"arena": Arena.ABYSS,
 	"tutorial_seen": false,
 	"music_volume": 80,
 	"ui_volume": 78,
@@ -251,6 +253,8 @@ func _ready() -> void:
 		if not config.has_section_key("settings", "aim_mode") and config.get_value("settings", "manual_aim", false) == true:
 			values["aim_mode"] = AimMode.MOUSE_CLICK
 		values["aim_mode"] = clampi(values["aim_mode"], AimMode.AUTO, AimMode.MOUSE_AUTO)
+		if values["arena"] not in Arena.values():
+			values["arena"] = Arena.ABYSS
 	if not config.has_section_key("settings", "tutorial_seen"):
 		values["tutorial_seen"] = FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists("user://mastery.cfg")
 	_apply_display()

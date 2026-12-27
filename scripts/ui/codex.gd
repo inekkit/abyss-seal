@@ -235,7 +235,9 @@ func fill_build_collection() -> void:
 	var all_vows := Evolutions.DATA.keys().slice(0, 12)
 	var all_weapons: Array = Evolutions.DATA.keys().slice(12) if character_filter.selected == 0 else Evolutions.SPELLS[character_filter.selected - 1].keys()
 	var events := Discoveries.EVENTS.duplicate()
-	for index in range(Events.Kind.ALTAR):
+	for index in range(Events.EVENTS.size()):
+		if index in [Events.Kind.ALTAR, Events.Kind.CURSED_CACHE]:
+			continue
 		var info: Array = Events.EVENTS[index]
 		events["event_%d" % index] = [info[0], info[1], info[2]]
 	var groups := [

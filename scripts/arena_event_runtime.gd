@@ -4,6 +4,8 @@ const BuildFeedback = preload("res://scripts/ui/build_feedback.gd")
 const Director = preload("res://scripts/arena_event_director.gd")
 const Site = preload("res://scripts/quests/procedural_event_site.gd")
 const Kind = Director.Kind
+const Encounters = preload("res://scripts/arena_encounters.gd")
+var encounters := Encounters.new()
 const BLOOD_STAT := ["здоровье", "скорость", "урон"]
 const INTERACT_RANGE := 92.0
 const ALTAR_RADIUS := Site.ALTAR_RADIUS
@@ -40,6 +42,12 @@ func begin(game, generated: Dictionary, practice: bool) -> bool:
 	base_guard = game.player.event_guard_multiplier
 	interval_left = 1.5
 	match int(plan.kind):
+		Kind.ECLIPSE, Kind.GOLD_RUSH, Kind.INVASION, Kind.FRACTURE:
+			summary = encounters.begin(game, plan, practice)
+		Kind.MERCHANT:
+			if not add_sites(game, 1):
+				return false
+			summary = "Цена дара · %d эссенции" % Director.TRADE_COST
 		Kind.RESONANCE:
 			game.event_spell_multiplier *= 1.0 + strength
 			summary = "Урон основных чар +%d%%" % percent
@@ -138,6 +146,8 @@ func update(game, delta: float) -> bool:
 	var strength: float = plan.strength
 	var hero: Vector2 = game.player.global_position
 	match int(plan.kind):
+		Kind.ECLIPSE, Kind.INVASION, Kind.FRACTURE:
+			encounters.update(game, plan, delta, rng)
 		Kind.HEALING:
 			game.player.restore_health(game.player.max_health * strength * delta / float(plan.duration))
 		Kind.ANOMALY:
@@ -192,9 +202,9 @@ func update(game, delta: float) -> bool:
 				BuildFeedback.play(game, "cursed-cache")
 				outcome = "Тайник открыт"
 				return true
-		Kind.ALTAR, Kind.CURSED_CACHE:
+		Kind.ALTAR, Kind.CURSED_CACHE, Kind.MERCHANT:
 			sites[0].nearby = sites[0].global_position.distance_squared_to(hero) <= INTERACT_RANGE ** 2 and (not game.shared_interaction_hint() or game.altar_has_priority())
-			sites[0].prompt = GameSettings.altar_button_hint() + " — " + ("Взаимодействовать" if plan.kind == Kind.ALTAR else "Открыть")
+			sites[0].prompt = GameSettings.altar_button_hint() + " — " + {Kind.ALTAR: "Взаимодействовать", Kind.CURSED_CACHE: "Открыть", Kind.MERCHANT: "Торговать"}[plan.kind]
 	return false
 
 
@@ -221,7 +231,10 @@ func collect_essence() -> int:
 	return 1
 
 
-func on_enemy(enemy: Node2D) -> void:
+func on_enemy(enemy: Node2D, game = null) -> void:
+	if not plan.is_empty() and plan.kind == Kind.GOLD_RUSH:
+		encounters.mark(game, enemy)
+		return
 	if plan.is_empty() or plan.kind != Kind.BLOOD_MOON or enemy.is_in_group("champions") or enemy.defeated:
 		return
 	if enemy.has_meta(&"arena_blood_moon"):
@@ -274,10 +287,10 @@ func positions(game, count: int, clearance: float) -> Array[Vector2]:
 func details(game) -> String:
 	if plan.kind == Kind.ESSENCE:
 		return summary + " · осталось %d" % income
-	if plan.kind in [Kind.POWER_SOURCE, Kind.CACHE, Kind.ELITE, Kind.ALTAR, Kind.CURSED_CACHE]:
+	if plan.kind in [Kind.POWER_SOURCE, Kind.CACHE, Kind.ELITE, Kind.ALTAR, Kind.CURSED_CACHE, Kind.MERCHANT]:
 		var anchor: Node2D = elite if plan.kind == Kind.ELITE else (sites[0] if not sites.is_empty() else null)
 		if is_instance_valid(anchor):
-			if plan.kind in [Kind.ALTAR, Kind.CURSED_CACHE] and anchor.nearby:
+			if plan.kind in Director.INTERACTIVE and anchor.nearby:
 				return "Взаимодействовать · %s" % GameSettings.altar_button_hint()
 			return summary + "  " + game.direction_hint(anchor.global_position - game.player.global_position)
 	return summary
@@ -291,6 +304,7 @@ func allows_slime_wall() -> bool:
 
 
 func finish() -> void:
+	encounters.finish()
 	for site in sites:
 		if is_instance_valid(site):
 			site.retire(false)

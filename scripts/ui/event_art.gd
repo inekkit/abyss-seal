@@ -8,7 +8,15 @@ static var props: Dictionary[int, AtlasTexture] = {}
 static var icons: Dictionary[int, AtlasTexture] = {}
 
 
+# Новые события используют родственные символы из существующего атласа.
 static func icon(index: int) -> AtlasTexture:
+	const Kind = preload("res://scripts/arena_event_director.gd").Kind
+	match index:
+		Kind.ECLIPSE: index = Kind.BLOOD_MOON
+		Kind.GOLD_RUSH: index = Kind.ESSENCE
+		Kind.INVASION: index = Kind.SURGE
+		Kind.MERCHANT: index = Kind.ALTAR
+		Kind.FRACTURE: index = Kind.ANOMALY
 	if not icons.has(index):
 		var texture := AtlasTexture.new()
 		var cell := ICONS.get_size() / Vector2(5, 4)

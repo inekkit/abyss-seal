@@ -2,11 +2,6 @@ extends "res://scripts/enemies/animated_melee.gd"
 
 const MAGIC := Color("#78DFF3")
 const SPARK := Color("#DEF9FF")
-const CLOAK := [
-	Vector2(0, -47), Vector2(9, -38), Vector2(8, -30), Vector2(15, -23),
-	Vector2(20, -5), Vector2(4, -10), Vector2(-15, -4), Vector2(-12, -24),
-	Vector2(-7, -30), Vector2(-9, -38),
-]
 
 
 func _draw() -> void:
@@ -18,14 +13,13 @@ func _draw() -> void:
 	var veil := sin(PI * progress)
 	var facing := -1.0 if sprite.flip_h else 1.0
 
-	for index in range(2):
-		var side := -1.0 if index == 0 else 1.0
-		var center := Vector2(side * (24.0 + progress * 19.0), 4.0 - progress * 13.0)
-		var outline := PackedVector2Array()
-		for point: Vector2 in CLOAK:
-			outline.append(center + point)
-		draw_colored_polygon(outline, Color(MAGIC, veil * 0.19))
-		draw_arc(center + Vector2(0.0, -34.0), 5.0, PI * 0.1, PI * 0.9, 10, Color(SPARK, veil * 0.52), 1.0, true)
+	# Два призрачных эха повторяют текущую позу стрелка.
+	var pose := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	for side in [-1.0, 1.0]:
+		var offset := Vector2(side * (18.0 + progress * 19.0), 5.0 - progress * 9.0)
+		draw_set_transform(sprite.position + offset, 0.0, Vector2(facing, 1))
+		draw_texture(pose, -pose.get_size() * 0.5, Color(0.55, 1.55, 1.9, veil * 0.31))
+	draw_set_transform(Vector2.ZERO)
 
 	var bow_height := -35.0
 	var bow := Vector2(facing * 21.0, bow_height)
